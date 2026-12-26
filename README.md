@@ -37,9 +37,9 @@ Each breed also has its own two: a pug eats a doughnut or dozes off, a husky how
 
 ![A hamster in a wheel, a hamster eating sunflower seeds, a bird on a swing, a bird in a bird bath and a bird singing](docs/small.gif)
 
-**Alligators** swim, catch fish, sunbathe and brush their teeth. **Geckos** catch flies, climb, shelter from the rain and lick their own eyes.
+**Alligators** do barrel rolls, pop balloons, let a little bird clean their teeth and sneak up on a rubber duck. **Geckos** catch flies, climb, shelter from the rain and lick their own eyes.
 
-![An alligator catching a fish, an alligator brushing its teeth, and a gecko catching a fly, climbing a tree and sheltering under a leaf](docs/reptiles.gif)
+![An alligator with a small bird cleaning its teeth, an alligator popping balloons, and a gecko catching a fly, climbing a tree and sheltering under a leaf](docs/reptiles.gif)
 
 ## Make it yours
 

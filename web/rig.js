@@ -137,7 +137,7 @@ const BASE = {
   desk: 0, yarn: 0, pad: 0, bowl: 0,                    // things to do while waiting: laptop, ball of yarn, cushion, fish bowl,
   ball: 0, dirt: 0, bone: 0, fly: 0, carrot: 0, plant: 0, egg: 0,      // tennis ball, digging, bone, butterfly, carrot, seedling, painted egg
   donut: 0, snot: 0, moon: 0, snow: 0, notes: 0, disc: 0, hydrant: 0, soap: 0, bun: 0, links: 0, wheel: 0, seeds: 0, orb: 0,   // the rest are in zoo.js
-  swing: 0, bath: 0, pond: 0, leap: 0, sun: 0, shades: 0, brush: 0, gnat: 0, wall: 0, leaf: 0, lick: 0,
+  swing: 0, bath: 0, pond: 0, wren: 0, balloon: 0, duck: 0, gnat: 0, wall: 0, leaf: 0, lick: 0,
 };
 const KEYS = Object.keys(BASE), SHOWN = KEYS.slice(KEYS.indexOf('zzz'));   // SHOWN: everything drawn around the animal
 const pose = (...p) => Object.assign({}, BASE, ...p);
@@ -484,7 +484,7 @@ function headMarks(c, S, coat) {
 }
 function face(c, p, S, coat) {
   const { B, onHead: at, F, L, U } = S, N = (a, b, d) => unit(add(add(F.map(v => v * a), L, b), U, d));
-  const E = B.eye, [ex, ey, ez] = E.at, [na, nb, nd] = E.n, cool = coat.shades || p.shades > .5;
+  const E = B.eye, [ex, ey, ez] = E.at, [na, nb, nd] = E.n, cool = coat.shades;
   if (coat.blush) for (const s of [1, -1]) decal(c, at(.2, .235 * s, -.07), N(.72, .7 * s, -.05), S, k => oval(k, 0, 0, .05, .036, '#f59a94'), .05);
   if (coat.cheekdots) for (const s of [1, -1]) decal(c, at(.17, .185 * s, -.075), N(.65, .75 * s, -.1), S, k => oval(k, 0, 0, .046, .042, '#f58a5c'), .05);
   if (cool) {
@@ -674,12 +674,13 @@ function drawAnimal(c, p, o) {
   const prims = groups.flatMap(g => g.prims), rim = max(.058, 2 / o.u), g = makeGrid(prims, clamp(3.4 / o.u, .017, .045), rim + .06);
   c.save(); c.translate(o.x, o.y); c.scale(o.u, o.u);
   if (o.head) { const h = flat(S.H); c.translate(-h[0], -h[1]); }
-  else if (o.ink) {
+  else if (o.ink && p.pond < .5) {                  // the shadow; on water there is none
     c.beginPath();
     for (const { a3, b3, ra, rb } of prims) { const n = max(1, ceil(hypot(b3[0] - a3[0], b3[1] - a3[1]) / clamp(min(ra, rb) * .7, .02, .09))); for (let i = 0; i <= n; i++) { const v = lerp3(a3, b3, i / n), r = (ra + (rb - ra) * i / n) * .95, x = v[0] + v[2] * .3, y = (v[1] - v[2] * .12) * CY + .02; c.moveTo(x + r, y); c.ellipse(x, y, r, r * .5, 0, 0, TAU); } }
     c.fillStyle = o.ink.shadow; c.fill();
   }
   if (o.ink && !o.head) propsBehind(c, p, S, o.t || 0, o.ink);
+  if (S.water) { const [x, y, rx, ry] = S.water; c.save(); c.beginPath(); c.rect(x - 9, y - 9, 18, 9); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.clip(); }   // in water, nothing shows below the edge
   field(full, g, prims);
   c.fillStyle = '#fff'; c.fill(toPath(trace(full, g, rim)));
   const whole = toPath(trace(full, g, 0)); c.fillStyle = coat.base; c.fill(whole);
@@ -720,6 +721,7 @@ function drawAnimal(c, p, o) {
     c.strokeStyle = q.fill ? 'rgba(20,16,28,.28)' : coat.line; c.lineWidth = .014; c.lineCap = c.lineJoin = 'round'; c.stroke();
     if (q.id === 'head') face(c, p, S, coat);
   }
+  if (S.water) c.restore();
   if (o.bones) bones(c, S);
   if (o.ink && !o.head) propsFront(c, p, S, o.t || 0, o.ink);
   if (o.ink && !o.head) effects(c, p, S, coat, o.t || 0, o.ink);
