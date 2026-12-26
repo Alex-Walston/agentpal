@@ -30,7 +30,7 @@ const asleep = () => cat.clip === 'sleep' || cat.clip === 'lie';
 // Something to do while an agent works. "Surprise me" picks another one every half minute or so.
 function waiting(dt) {
   taskFor -= dt;
-  const own = waitsFor(COATS[S.coat].kind), list = own.filter(k => !(still.matches && (k === 'chase' || k === 'hop')));
+  const own = waitsFor(COATS[S.coat].kind), list = own.filter(k => !(still.matches && CLIPS[k].big));
   if (!CLIPS[cat.clip].wait) taskFor = max(taskFor, 20);   // no quick switch right after it starts
   if (own.includes(S.wait)) task = S.wait;                 // a choice meant for another animal counts as "Surprise me"
   else if (!list.includes(task) || taskFor <= 0 && cat.t < .1) { const other = list.filter(k => k !== task); task = other[floor(Math.random() * other.length)]; taskFor = 24 + Math.random() * 14; }
@@ -70,7 +70,7 @@ function layout() {
     el.className = pill ? 'on pill' : 'on';
     bubble = { key, w: el.offsetWidth, h: el.offsetHeight };
   }
-  const [l, t, r] = S.screen, u = S.u, ear = ((COATS[S.coat].kind === 'bunny' ? 1.72 : 1.5) * (1 - S.low) + 1.02 * S.low) * u, { w, h } = bubble;
+  const [l, t, r] = S.screen, u = S.u, B = BODY[COATS[S.coat].kind], ear = ((B.top || 1.5) * (1 - S.low) + (B.low || 1.02) * S.low) * u, { w, h } = bubble;
   const above = cat.y - ear - 12 - h > t + 4, y = above ? WIN.fy - ear - 12 - h : WIN.fy + 22;
   const x = clamp(WIN.fx - w / 2, max(4, l + 8 - cat.x + WIN.fx), min(WIN.w - w - 4, r - 8 - cat.x + WIN.fx - w)), tx = clamp(WIN.fx - 8, x + 14, x + w - 30);
   Object.assign(bubble, { x, y });
@@ -79,7 +79,7 @@ function layout() {
   tail.className.baseVal = 'on';
 }
 const inBubble = (x, y) => { if (!bubble) return false; const bx = x - cat.x + WIN.fx - bubble.x, by = y - cat.y + WIN.fy - bubble.y; return bx > -2 && by > -2 && bx < bubble.w + 2 && by < bubble.h + 10; };
-const onCat = (x, y) => { const u = S.u, low = asleep() || cat.clip === 'wake'; return abs(x - cat.x) < u * .56 && y < cat.y + u * .12 && y > cat.y - u * (low ? .95 : 1.42); };
+const onCat = (x, y) => { const u = S.u, low = asleep() || cat.clip === 'wake', B = BODY[COATS[S.coat].kind], [wide, high] = B.hit || [.56, 1.42]; return abs(x - cat.x) < u * wide && y < cat.y + u * .12 && y > cat.y - u * (low ? min(high, .95) : high); };
 
 /* ---------- one frame ---------- */
 function move(dt) {
@@ -140,7 +140,7 @@ function move(dt) {
 }
 let drawn = null;
 function draw() {
-  const u = S.u, c0 = cat.cur, fx = c0.zzz + c0.star + c0.heart + c0.spin + c0.say + c0.buzz + c0.desk + c0.yarn + c0.pad + c0.bowl > .05, up = held && held.moved;
+  const u = S.u, c0 = cat.cur, fx = SHOWN.some(k => c0[k] > .05), up = held && held.moved;
   const now = [S.coat, u, up, fx ? cat.t : 0, cat.drop, Math.round(cat.face * 4)].join();
   if (drawn && drawn.now === now && KEYS.every(k => abs(drawn.p[k] - c0[k]) < (k === 'gx' || k === 'gy' ? .03 : abs(c0[k]) > 2 ? .15 : .002))) return;
   drawn = { now, p: { ...c0 } };

@@ -21,19 +21,33 @@ Each kind of animal keeps busy in its own way. Pick one under **While working**,
 
 ![A grey cat playing with yarn, chasing its tail, kneading, watching a fish bowl and typing](docs/cat.gif)
 
-**Puppies** bounce a ball, dig, chew a bone and follow a butterfly.
+**Dogs** all bounce a ball, dig, chew a bone, follow a butterfly and chase their tails.
 
 ![A puppy bouncing a tennis ball, digging, chewing a bone, watching a butterfly and chasing its tail](docs/puppy.gif)
+
+Each breed also has its own two: a pug eats a doughnut or dozes off, a husky howls at the moon or watches the snow, a corgi catches a frisbee or dances, a dalmatian mans the fire hydrant or snaps at bubbles, and a dachshund slurps sausages or lies in a bun.
+
+![A pug eating a doughnut, a husky howling at the moon, a corgi catching a frisbee, a dalmatian in a fire helmet by a hydrant and a dachshund eating a string of sausages](docs/dogs.gif)
 
 **Bunnies** eat carrots, hop, grow more carrots and paint eggs.
 
 ![A bunny eating a carrot, hopping, growing a carrot, painting an egg and typing](docs/bunny.gif)
 
+**Hamsters** run in a wheel, stuff their cheeks with seeds and roll around in a ball. **Birds** sing, swing and take a bath.
+
+![A hamster in a wheel, a hamster eating sunflower seeds, a bird on a swing, a bird in a bird bath and a bird singing](docs/small.gif)
+
+**Alligators** swim, catch fish, sunbathe and brush their teeth. **Geckos** catch flies, climb, shelter from the rain and lick their own eyes.
+
+![An alligator catching a fish, an alligator brushing its teeth, and a gecko catching a fly, climbing a tree and sheltering under a leaf](docs/reptiles.gif)
+
 ## Make it yours
 
-![A black cat, a grey cat, a ginger cat, a Siamese cat, a puppy and a bunny](docs/animals.png)
+![Fifteen animals: four cats, a bunny, a puppy, a pug, a husky, a corgi, a dalmatian, a dachshund, a hamster, a bird, an alligator and a gecko](docs/animals.png)
 
-Start from one of these or make your own. Choose the fur, the eyes and the markings, and give it a name.
+Start from one of these or make your own. Choose the colours and give it a name. Each kind has its own options too, such as a pug's bow tie, a husky's odd eyes, a dachshund's jumper, a bird's crest, an alligator's sunglasses or a gecko's chubby tail.
+
+![A black pug with a yellow bow tie, a brown husky with odd eyes, a dachshund in a green jumper and hat, a yellow bird with a crest, a blue alligator in sunglasses and a mint gecko with red spots](docs/looks.png)
 
 ![The customizer window, with Huey on the left and his colours and markings on the right](docs/customize.png)
 
@@ -56,7 +70,8 @@ Codex only runs hooks you have approved. In the ChatGPT app, go to Settings, the
 | | |
 |---|---|
 | `src/` | The Mac app, in Swift |
-| `web/rig.js` | The animals: skeleton, animations and drawing |
+| `web/rig.js` | The animals: bodies, markings, shared animations and drawing |
+| `web/zoo.js` | The animations that belong to one kind of animal, and their props |
 | `web/pet.*` | How the animal behaves on your screen |
 | `web/studio.*` | The customizer |
 | `hook.c` | The small command your agents run to pass an event on |

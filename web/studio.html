@@ -12,7 +12,7 @@
   button,input{font:inherit;color:inherit}
   :focus-visible{outline:2px solid var(--pick);outline-offset:2px}
 
-  #animals{display:flex;gap:4px;padding:10px 14px;overflow-x:auto;background:var(--panel);border-bottom:1px solid var(--line)}
+  #animals{display:flex;flex-wrap:wrap;gap:4px;padding:10px 14px;max-height:178px;overflow-y:auto;background:var(--panel);border-bottom:1px solid var(--line)}
   #animals button{flex:none;width:86px;padding:6px 4px 5px;border:0;border-radius:12px;background:none;text-align:center}
   #animals button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
   #animals button[aria-pressed=true]{background:var(--stage);color:#17151c;font-weight:600}
@@ -34,6 +34,7 @@
   form{display:flex;flex-direction:column;gap:16px;padding:18px 20px;overflow-y:auto}
   fieldset{margin:0;padding:0;border:0;min-width:0}
   legend,label.t{display:block;padding:0;margin-bottom:6px;font-weight:600}
+  select{padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:inherit;font:inherit}
   #name{width:100%;padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:var(--panel);-webkit-user-select:text;cursor:text}
   .row{display:flex;flex-wrap:wrap;gap:8px}
   .sw{position:relative;width:28px;height:28px}
@@ -64,15 +65,17 @@
   </div>
   <form>
     <div><label class="t" for="name">Name</label><input id="name" maxlength="24" autocomplete="off" spellcheck="false"></div>
-    <fieldset><legend>Animal</legend><div class="row" id="kind"></div></fieldset>
-    <fieldset><legend>Fur</legend><div class="row" id="fur"></div></fieldset>
+    <div><label class="t" for="kind">Animal</label><select id="kind"></select></div>
+    <fieldset><legend id="furName">Fur</legend><div class="row" id="fur"></div></fieldset>
     <fieldset><legend>Eyes</legend><div class="row" id="eye"></div></fieldset>
-    <fieldset><legend>Markings</legend><div class="row" id="marks"></div></fieldset>
+    <fieldset><legend id="marksName">Markings</legend><div class="row" id="marks"></div></fieldset>
     <fieldset id="markBox"><legend>Marking colour</legend><div class="row" id="mark"></div></fieldset>
+    <fieldset id="extraBox"><legend id="extraName"></legend><div class="row" id="extra"></div></fieldset>
     <div id="foot"><button type="button" id="reset">Back to original</button><button type="button" id="remove">Delete</button><span id="said" role="status"></span><button type="button" id="undo">Undo</button></div>
   </form>
 </main>
 <script src="rig.js"></script>
+<script src="zoo.js"></script>
 <script src="studio.js"></script>
 </body>
 </html>

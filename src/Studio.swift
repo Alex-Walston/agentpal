@@ -1,4 +1,4 @@
-// The customizer window: pick an animal, change its fur, eyes and markings, or make a new one.
+// The customizer window: pick an animal, change its colours, markings and extras, or make a new one.
 import AppKit
 import WebKit
 
@@ -13,7 +13,7 @@ final class Studio: NSObject, NSWindowDelegate, WKNavigationDelegate, WKScriptMe
   }
   private func make() {
     let c = WKWebViewConfiguration(); c.websiteDataStore = .nonPersistent(); c.userContentController.add(self, name: "studio")
-    let r = NSRect(x: 0, y: 0, width: 780, height: 636), v = WKWebView(frame: r, configuration: c); v.navigationDelegate = self; v.setValue(false, forKey: "drawsBackground")
+    let r = NSRect(x: 0, y: 0, width: 780, height: 744), v = WKWebView(frame: r, configuration: c); v.navigationDelegate = self; v.setValue(false, forKey: "drawsBackground")
     let w = NSWindow(contentRect: r, styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
     w.title = "Customize"; w.isReleasedWhenClosed = false; w.contentMinSize = NSSize(width: 680, height: 480); w.contentView = v; w.delegate = self; w.center()
     v.loadFileURL(Bundle.main.url(forResource: "studio", withExtension: "html", subdirectory: "web")!, allowingReadAccessTo: Bundle.main.resourceURL!)

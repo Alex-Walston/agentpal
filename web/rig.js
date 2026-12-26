@@ -10,6 +10,54 @@ const ease = t => t * t * (3 - 2 * t);
 
 /* ---------- animals ---------- */
 
+// How each kind is built. The poses were made for a cat, and `fit` bends them to bodies that give `legs`.
+//   z: how high a resting body lies. legs: leg length, long: body length, neck, reach: head above and ahead of the chest, wide: stance, limb: leg thickness (a cat has 1 of each)
+//   ear: base x y z, tip x y z, thickness at both, blend, twitch x y z. tail: links, their length, thickness and taper, `lock`: a shape of its own (lift, curl)
+//   out: how far ahead things stand, so a long nose clears them. icon: height and size of the head in the customizer. top, low: how tall it is awake and asleep. hit: half its width and its height for the pointer
+const CAT = { family: 'cat', hip: .2, chest: .17, throat: [.155, .145], skull: [.06, .27, .14], ear: [-.01, .165, .13, -.02, .235, .51, .12, .024, .06, 0, 1, -1], tail: { n: 13, sl: .068, r: [.066, .022], k: .08 },
+  eye: { look: 'ring', at: [.245, .125, .01], n: [.93, .36, .04], r: 1 }, mouth: [.26, -.14], out: 0, icon: [27, 36], top: 1.5, low: 1.02, hit: [.56, 1.42], view: 1, word: 'Meow!' };
+const DOT = { look: 'dot', at: [.245, .15, .01], n: [.93, .36, .04], r: 1 };
+const DOG = { ...CAT, family: 'dog', skull: [.085, .28, .12], snout: [.12, .3, -.1, .17, .13, .09], ear: [-.02, .27, .2, .02, .39, -.12, .09, .125, .02, 1, 0, 1], tail: { n: 6, sl: .072, r: [.08, .035], k: .08 },
+  eye: DOT, mouth: [.4, -.14], nose: [.43, -.065, .048, .036], chin: .15, icon: [25, 36], word: 'Woof!' };
+const BODY = {
+  cat: CAT,
+  pup: DOG,
+  pug: { ...DOG, z: .25, legs: .78, long: .85, neck: .84, reach: .95, wide: 1.12, hip: .235, chest: .22, throat: [.2, .2], skull: [.09, .285, .12], snout: [.15, .19, -.1, .165, .15, .07], ear: [-.01, .25, .19, .07, .35, .03, .075, .06, .02, 1, 0, 1],
+    tail: { n: 7, sl: .05, r: [.055, .02], k: .05, lock: [70, 330], back: .16, up: .16 }, eye: { look: 'dot', at: [.262, .165, .03], n: [.9, .42, .06], r: 1.32, shine: 1 }, mouth: [.35, -.19], nose: [.345, -.035, .042, .03], chin: .06, icon: [24, 36], top: 1.4, word: 'Snort!' },
+  husky: { ...DOG, chest: .185, throat: [.18, .165], skull: [.075, .275, .12], snout: [.12, .32, -.1, .15, .105, .09], ear: [-.02, .175, .14, -.03, .225, .47, .115, .035, .05, 0, 1, -1], tail: { n: 10, sl: .07, r: [.08, .03], k: .06, lock: [88, 165], back: .15, up: .12 },
+    eye: { look: 'ring', at: [.25, .135, .02], n: [.93, .36, .04], r: .74 }, nose: [.43, -.06, .046, .034], out: .03, icon: [27, 35], word: 'Awooo!' },
+  corgi: { ...DOG, z: .22, legs: .46, long: 1.15, neck: .95, reach: 1, wide: 1.05, hip: .215, chest: .2, throat: [.18, .16], skull: [.075, .265, .12], snout: [.12, .3, -.1, .145, .1, .09], ear: [-.03, .18, .13, -.05, .3, .5, .125, .055, .05, 0, 1, -1],
+    tail: { n: 1, sl: .06, r: [.1, -.02], k: .06, back: .16, up: .04 }, nose: [.405, -.06, .046, .034], out: .04, icon: [28, 33], top: 1.36, word: 'Yip!' },
+  dalmatian: { ...DOG, hip: .185, chest: .175, skull: [.075, .26, .12], snout: [.12, .32, -.1, .155, .12, .09], ear: [-.05, .24, .19, -.06, .375, -.1, .08, .1, .02, 1, 0, 1], tail: { n: 9, sl: .068, r: [.055, .035], k: .06 }, nose: [.44, -.06, .048, .036], out: .02 },
+  dachshund: { ...DOG, z: .2, legs: .42, long: 1.6, neck: .98, reach: 1.05, wide: .95, hip: .185, chest: .18, throat: [.16, .145], skull: [.055, .235, .12], snout: [.1, .4, -.07, .145, .085, .1], ear: [-.05, .2, .15, -.04, .315, -.17, .075, .1, .02, 1, 0, 1],
+    tail: { n: 9, sl: .066, r: [.05, .034], k: .06, back: .15, up: .02 }, mouth: [.46, -.12], nose: [.485, -.045, .042, .032], chin: .2, out: .14, top: 1.3, view: .9, word: 'Arf!' },
+  bunny: { ...CAT, family: 'bunny', skull: [.085, .28, .12], ear: [-.02, .12, .2, -.12, .19, .78, .085, .07, .06, -1, 0, -1], tail: { n: 1, sl: .072, r: [.11, -.02], k: .04 }, eye: DOT, icon: [33, 27], top: 1.72, word: 'Squeak!' },
+  hamster: { ...CAT, family: 'hamster', z: .27, legs: .32, long: .6, neck: .64, reach: .8, wide: 1.15, limb: .72, swell: .4, hip: .3, chest: .27, belly: [-.35, .55, .62, 1], throat: [.27, .255], skull: [.1, .27, .14], snout: [.15, .21, -.07, .13, .1, .08], cheek: [.1, .2, -.1, .12],
+    ear: [-.03, .2, .17, -.04, .275, .27, .07, .085, .03, 0, 1, -1], tail: { n: 1, sl: .05, r: [.05, .02], k: .05, back: .3, up: -.08 }, eye: { ...DOT, at: [.25, .15, .03], r: 1.12, shine: 1 }, nose: [.315, -.035, .026, .02], out: -.06, icon: [24, 36], top: 1.12, low: .9, hit: [.5, 1.05], word: 'Eek!' },
+  bird: { ...CAT, family: 'bird', z: .31, legs: .5, long: .3, level: .3, tilt: .12, neck: .7, reach: .5, wide: .5, swell: .3, hip: .235, chest: .225, throat: [.21, .2], skull: [.03, .25, .12], beak: 1, ear: null, tail: { n: 4, sl: .085, r: [.1, .05], k: .05, lock: [-24, 0], back: .14, up: -.02 },
+    belly: [.1, .5, .76, 0], eye: { look: 'dot', at: [.155, .178, .045], n: [.68, .72, .12], r: 1, shine: 1 }, mouth: null, out: -.08, icon: [24, 40], top: 1.3, low: .95, hit: [.5, 1.2], word: 'Tweet!' },
+  gator: { ...CAT, family: 'gator', z: .18, legs: .42, long: 1.25, neck: .46, reach: 1, wide: 1.55, limb: .88, swell: .3, hip: .205, chest: .19, belly: [-.5, .5, .6, 1], throat: [.185, .175], skull: [.08, .165, .1], jaws: [.1, .54], lump: [.03, .115, .15, .08], ear: null, tail: { n: 12, sl: .085, r: [.155, .13], k: .1, lock: [-10, 10], back: .06, up: -.02 },
+    eye: { look: 'slit', at: [.098, .122, .175], n: [.82, .36, .42], r: .66 }, mouth: null, out: .36, icon: [17, 40], top: .92, low: .72, hit: [.75, .85], view: .84, word: 'Chomp!' },
+  gecko: { ...CAT, family: 'gecko', z: .16, legs: .4, long: 1.05, neck: .56, reach: .95, wide: 1.6, limb: .68, swell: .2, toes: 1, hip: .15, chest: .145, belly: [-.5, .5, .6, 1], throat: [.135, .145], skull: [.08, .18, .1], snout: [.1, .22, -.03, .155, .125, .08], lump: [.05, .15, .09, .1], ear: null, tail: { n: 11, sl: .076, r: [.1, .08], k: .06, lock: [-5, 22], back: .08, up: 0 },
+    eye: { look: 'slit', at: [.118, .205, .12], n: [.66, .72, .22], r: .95 }, mouth: null, out: .08, icon: [22, 38], top: .95, low: .72, hit: [.62, .85], view: .92, word: 'Chirp!' },
+};
+// What the customizer offers for each kind. marks: its options, on: the ones it starts with, mark: colour of its markings, extra: one more colour, for a thing it wears or has.
+const PLAIN = ['socks', 'chin', 'chest', 'tip', 'stripes'];
+const KINDS = {
+  cat:       { name: 'Cat', marks: [...PLAIN, 'points'] },
+  pup:       { name: 'Puppy', marks: PLAIN },
+  pug:       { name: 'Pug', marks: ['mask', 'wrinkles', 'tongue', 'bowtie', 'socks', 'chest'], on: ['mask', 'wrinkles'], extra: ['Bow tie colour', '#e5484d', 'bowtie'] },
+  husky:     { name: 'Husky', marks: ['facemask', 'brows', 'odd', 'socks', 'chest', 'tip'], on: ['facemask', 'brows', 'socks', 'chest'] },
+  corgi:     { name: 'Corgi', marks: ['blaze', 'pants', 'bandana', 'socks', 'chest'], on: ['blaze', 'pants', 'socks', 'chest'], extra: ['Bandana colour', '#3350e8', 'bandana'] },
+  dalmatian: { name: 'Dalmatian', marks: ['spots', 'lots', 'patch', 'collar'], on: ['spots', 'patch', 'collar'], mark: '#26222a', extra: ['Collar colour', '#e5484d', 'collar'] },
+  dachshund: { name: 'Dachshund', marks: ['tan', 'jumper', 'hat'], on: ['tan'], mark: '#c98443', extra: ['Jumper and hat colour', '#e5484d', 'jumper', 'hat'] },
+  bunny:     { name: 'Bunny', marks: PLAIN },
+  hamster:   { name: 'Hamster', marks: ['belly', 'backstripe', 'cheeks', 'blush', 'socks'], on: ['belly', 'cheeks', 'blush'] },
+  bird:      { name: 'Bird', marks: ['belly', 'crest', 'wingbars', 'cheekdots'], on: ['belly', 'cheekdots'], mark: '#fdf6e3', extra: ['Wing colour', '#2f7fd6'] },
+  gator:     { name: 'Alligator', marks: ['belly', 'teeth', 'ridges', 'bands', 'shades'], on: ['belly', 'teeth', 'ridges'], mark: '#e6e2a4', extra: ['Spike colour', '#3f7a3a', 'ridges'] },
+  gecko:     { name: 'Gecko', marks: ['spots', 'bands', 'fat', 'smile', 'belly'], on: ['spots', 'bands', 'smile'], mark: '#7b4a26' },
+};
+
 // eye: the ring. pupil: inside it. lid: the stroke for closed, happy and dizzy eyes.
 const COATS = {
   ink:    { name: 'Black cat',   kind: 'cat',   base: '#0f0d13', line: '#3b3645', eye: '#c4f26b', pupil: '#0f0d13', lid: '#c4f26b' },
@@ -17,22 +65,34 @@ const COATS = {
   latte:  { name: 'Siamese cat', kind: 'cat',   base: '#f2e2ca', line: '#cbb193', eye: '#57b4ff', pupil: '#17222e', lid: '#3a2a25', points: '#5a4038' },
   smoke:  null,   // Huey, made from LOOKS below
   biscuit:{ name: 'Puppy',       kind: 'pup',   base: '#d49a5f', line: '#a8713c', eye: '#2b1a12', pupil: '#2b1a12', lid: '#2b1a12', ears: '#7d4a28', nose: '#2b1a12' },
+  pug: null, husky: null, corgi: null, dalmatian: null, dachshund: null,
   clover: { name: 'Bunny',       kind: 'bunny', base: '#b79a86', line: '#8f7463', eye: '#2a1c18', pupil: '#2a1c18', lid: '#2a1c18' },
+  hamster: null, bird: null, gator: null, gecko: null,
 };
 // A made-to-order coat: pick a fur and eye colour and some markings, and the rest is worked out.
-// o: { name, kind, fur, eye, mark, socks, chin, chest, tip, stripes, points }
+// o: { name, kind, fur, eye, mark, extra, and any of the marks its kind has in KINDS }
 function makeCoat(o) {
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), hex = v => '#' + v.map(x => Math.round(clamp(x, 0, 255)).toString(16).padStart(2, '0')).join('');
   const toward = (h, to, k) => hex(rgb(h).map((v, i) => v + (to[i] - v) * k)), light = h => { const [r, g, b] = rgb(h); return (.3 * r + .59 * g + .11 * b) / 255; };
-  const dark = light(o.fur) < .28, deep = [22, 18, 28], cat = o.kind === 'cat', c = { name: o.name, kind: o.kind, base: o.fur, eye: o.eye };
+  const dark = light(o.fur) < .28, deep = [22, 18, 28], K = KINDS[o.kind], has = k => o[k] && K.marks.includes(k), c = { name: o.name, kind: o.kind, base: o.fur, eye: o.eye };
   c.line = dark ? toward(o.fur, [255, 255, 255], .22) : toward(o.fur, deep, .3);
   c.pupil = dark ? toward(o.fur, [0, 0, 0], .3) : '#1d1f2a';
   c.lid = dark ? o.eye : '#1d1f2a';
-  if (!cat) c.pupil = c.lid = dark ? o.eye : '#2b1a12';
-  if (o.kind === 'pup') { c.ears = dark ? toward(o.fur, [255, 255, 255], .14) : toward(o.fur, deep, .38); c.nose = dark ? '#000000' : '#2b1a12'; }
-  if (o.stripes) c.stripe = dark ? toward(o.fur, [255, 255, 255], .2) : toward(o.fur, deep, .26);
-  if (o.points) c.points = dark ? toward(o.fur, [255, 255, 255], .16) : toward(o.fur, [58, 40, 36], .72);
-  for (const k of ['socks', 'chin', 'chest', 'tip']) if (o[k]) c[k] = o.mark || '#f1eeea';
+  if (BODY[o.kind].eye.look === 'dot') c.pupil = c.lid = dark ? o.eye : '#2b1a12';
+  if (BODY[o.kind].family === 'dog') c.nose = dark ? '#000000' : '#2b1a12';
+  if (o.kind === 'hamster') c.nose = '#e58f93';
+  if (o.kind === 'pup' || o.kind === 'dachshund') c.ears = dark ? toward(o.fur, [255, 255, 255], .14) : toward(o.fur, deep, .38);
+  if (has('stripes') || has('backstripe')) c.stripe = dark ? toward(o.fur, [255, 255, 255], .2) : toward(o.fur, deep, .26);
+  if (has('points')) c.points = dark ? toward(o.fur, [255, 255, 255], .16) : toward(o.fur, [58, 40, 36], .72);
+  const mark = o.mark || K.mark || '#f1eeea', extra = K.extra && (o.extra || K.extra[1]);
+  for (const k of ['socks', 'chin', 'chest', 'tip', 'facemask', 'brows', 'blaze', 'pants', 'spots', 'lots', 'patch', 'tan', 'belly', 'bands']) if (has(k)) c[k] = mark;
+  for (const k of ['bowtie', 'bandana', 'collar', 'jumper', 'hat', 'ridges']) if (has(k)) c[k] = extra;
+  for (const k of ['wrinkles', 'tongue', 'cheeks', 'blush', 'wingbars', 'cheekdots', 'teeth', 'shades', 'fat', 'smile', 'backstripe', 'crest']) if (has(k)) c[k] = 1;
+  if (has('mask')) { c.mask = c.ears = dark ? '#0c0b0f' : '#2f272b'; c.nose = '#0b090b'; }
+  if (o.kind === 'dalmatian' && has('spots')) c.ears = mark;
+  if (has('tan')) c.socks = c.chest = mark;
+  if (o.kind === 'bird') { c.wing = extra; c.beak = '#f39a2d'; }
+  if (has('odd')) c.eye2 = light(o.eye) < .45 ? '#8fd3f5' : '#7a4a22';
   return c;
 }
 // Every animal as choices the customizer can show. Huey is real: grey, green eyes, white socks and a white chin.
@@ -42,9 +102,19 @@ const LOOKS = {
   latte:   { name: 'Siamese cat', kind: 'cat',   fur: '#f2e2ca', eye: '#57b4ff', points: 1 },
   smoke:   { name: 'Huey',        kind: 'cat',   fur: '#8a8f9b', eye: '#7ddc5c', socks: 1, chin: 1 },
   biscuit: { name: 'Puppy',       kind: 'pup',   fur: '#d49a5f', eye: '#2b1a12' },
+  pug:     { name: 'Pug',         kind: 'pug',   fur: '#dfc09a', eye: '#1c1418' },
+  husky:   { name: 'Husky',       kind: 'husky', fur: '#6f7787', eye: '#8fd3f5' },
+  corgi:   { name: 'Corgi',       kind: 'corgi', fur: '#e39a4f', eye: '#2b1a12', bandana: 1 },
+  dalmatian: { name: 'Dalmatian', kind: 'dalmatian', fur: '#f4f2ee', eye: '#26222a' },
+  dachshund: { name: 'Dachshund', kind: 'dachshund', fur: '#6b3f28', eye: '#1c1210' },
   clover:  { name: 'Bunny',       kind: 'bunny', fur: '#b79a86', eye: '#2a1c18' },
+  hamster: { name: 'Hamster',     kind: 'hamster', fur: '#e2a860', eye: '#1f1512' },
+  bird:    { name: 'Bird',        kind: 'bird',  fur: '#57b4ff', eye: '#17151c' },
+  gator:   { name: 'Alligator',   kind: 'gator', fur: '#6fae54', eye: '#ffd447' },
+  gecko:   { name: 'Gecko',       kind: 'gecko', fur: '#f0c04e', eye: '#e8862e' },
 };
-COATS.smoke = makeCoat(LOOKS.smoke);
+for (const k in LOOKS) for (const m of KINDS[LOOKS[k].kind].on || []) LOOKS[k][m] ??= 1;
+for (const k in COATS) COATS[k] ??= makeCoat(LOOKS[k]);
 const STOCK = { ...COATS };
 // Put someone's own animals, and their changes to ours, in place of the stock ones. list: [{ id, ...look }]
 function useLooks(list) {
@@ -52,7 +122,6 @@ function useLooks(list) {
   Object.assign(COATS, STOCK);
   for (const o of list || []) COATS[o.id] = makeCoat(o);
 }
-const WORD = { cat: 'Meow!', pup: 'Woof!', bunny: 'Squeak!' };
 
 /* ---------- poses ---------- */
 
@@ -62,13 +131,15 @@ const BASE = {
   ax: .27, ay: .14, az: 0, bx: .27, by: -.14, bz: 0,   // front right paw, front left paw
   mx: -.31, my: .15, mz: 0, nx: -.31, ny: -.15, nz: 0, // hind right paw, hind left paw
   ta: 62, tc: 55, ts: 0, tw: 0, sweep: 0,                       // tail: lift, curl, swing, wrap
-  roll: 0, pit: 0, yaw: 0, lift: 0, sq: 1, br: 0, ear: 0,
+  roll: 0, pit: 0, yaw: 0, lift: 0, shift: 0, sq: 1, br: 0, ear: 0, cheek: 0,
   eye: 1, happy: 0, dizzy: 0, mouth: 0, gx: 0, gy: 0,
   zzz: 0, star: 0, heart: 0, spin: 0, say: 0, buzz: 0,
   desk: 0, yarn: 0, pad: 0, bowl: 0,                    // things to do while waiting: laptop, ball of yarn, cushion, fish bowl,
   ball: 0, dirt: 0, bone: 0, fly: 0, carrot: 0, plant: 0, egg: 0,      // tennis ball, digging, bone, butterfly, carrot, seedling, painted egg
+  donut: 0, snot: 0, moon: 0, snow: 0, notes: 0, disc: 0, hydrant: 0, soap: 0, bun: 0, links: 0, wheel: 0, seeds: 0, orb: 0,   // the rest are in zoo.js
+  swing: 0, bath: 0, pond: 0, leap: 0, sun: 0, shades: 0, brush: 0, gnat: 0, wall: 0, leaf: 0, lick: 0,
 };
-const KEYS = Object.keys(BASE);
+const KEYS = Object.keys(BASE), SHOWN = KEYS.slice(KEYS.indexOf('zzz'));   // SHOWN: everything drawn around the animal
 const pose = (...p) => Object.assign({}, BASE, ...p);
 const mix = (a, b, t, o = {}) => { for (const k of KEYS) o[k] = a[k] + (b[k] - a[k]) * t; return o; };
 function keyed(t, ks) {
@@ -115,8 +186,8 @@ const CLIPS = {
   walk:    { name: 'Walk', n: 16, s: .68, loop: 1, f: t => walkAt(t) },
   run:     { name: 'Run', n: 12, s: .42, loop: 1, f(t) { const a = t * TAU, p = pose({ dx: .5, dz: .74, ta: 18, tc: 25 }); step(p, 'a', .3, a, .3, .2); step(p, 'b', .3, a + .7, .3, .2); step(p, 'm', -.26, a + PI, .3, .2); step(p, 'n', -.26, a + PI + .6, .3, .2); p.lift = .07 * (1 + sin(a - .6)) / 2; p.hz += .05 * sin(a); p.cz -= .05 * sin(a); p.dz -= .03 * sin(a); p.tc = 25 + 22 * sin(a); return p; } },
   sit:     { name: 'Sit', n: 32, s: 4, loop: 1, f(t) { const a = t * TAU, p = pose(SIT); p.br = .012 * sin(a * 2); p.hy = 20 * sin(a); p.hr = 5 * sin(a + .6); p.tw = 16 * sin(a * 2); p.eye = min(blink(t, .22), blink(t, .72)); return p; } },
-  loading: { name: 'Loading', n: 32, s: 3, loop: 1, wait: 1, fps: 12, f(t) { const a = t * TAU, p = pose(SIT, { spin: 1, hp: -14 }); p.hy = 14 * cos(a * 2); p.hr = 7 * sin(a * 2); p.gx = .8 * cos(a * 2); p.gy = -.8; p.tw = 12 * sin(a * 2); return p; } },
-  // More ways to wait. `only` says which kinds of animal do it, `aim` is the way it likes to face, `fps` how often it needs drawing.
+  loading: { name: 'Dots', n: 32, s: 3, loop: 1, wait: 1, fps: 12, f(t) { const a = t * TAU, p = pose(SIT, { spin: 1, hp: -14 }); p.hy = 14 * cos(a * 2); p.hr = 7 * sin(a * 2); p.gx = .8 * cos(a * 2); p.gy = -.8; p.tw = 12 * sin(a * 2); return p; } },
+  // More ways to wait. `only` says which kinds of animal do it, `aim` is the way it likes to face, `fps` how often it needs drawing, `big` that it moves too much for someone who asked for less motion.
   typing:  { name: 'Laptop', n: 32, s: 2.4, loop: 1, wait: 1, fps: 20, aim: 44, f(t) {
     const p = pose(SIT, { desk: 1, cx: .12, cz: .47, dx: .27, dz: .85, hp: 16, gx: .5, gy: .6, ax: .47, bx: .47, ay: .09, by: -.09 }), on = t < .42 || t > .55 && t < .9, k = t * TAU * 8;
     p.az = .05 + (on ? .09 * max(0, sin(k)) : 0); p.bz = .05 + (on ? .09 * max(0, -sin(k)) : 0); p.dz += on ? .008 * sin(k) : 0;
@@ -125,7 +196,7 @@ const CLIPS = {
     const a = t * TAU, c = cos(a), p = pose(SIT, { yarn: 1, cx: .11, cz: .45, dx: .26, dz: .83, hp: 16 }), hitA = max(0, c) ** 5, hitB = max(0, -c) ** 5;
     p.ax += .24 * hitA; p.ay += .15 * hitA; p.az = .16 * hitA; p.bx += .24 * hitB; p.by -= .15 * hitB; p.bz = .16 * hitB;
     p.hy = 26 * c; p.hr = -7 * c; p.dy = .05 * c; p.gx = -.9 * c; p.gy = .8; p.tw = 24 * sin(a); return p; } },
-  chase:   { name: 'Tail chase', n: 48, s: 4.2, loop: 1, wait: 1, only: ['cat', 'pup'], fps: 30, f(t) {
+  chase:   { name: 'Tail chase', n: 48, s: 4.2, loop: 1, wait: 1, big: 1, only: ['cat', 'dog'], fps: 30, f(t) {
     const go = .62, q = min(1, t / go), e = ease(clamp(min(q / .12, (1 - q) / .12), 0, 1)), run = pose({ dx: .24, dy: .2, dz: .7, hy: 62, hp: 14, cx: .16, ta: 14, tc: 14, ts: 48, tw: 50, gx: .6, gy: .5 });
     const p = mix(pose({ hr: 10 * sin((t - go) * 14), eye: blink(t, .82) }), run, t < go ? e : 0), w = walkAt(q * 6 % 1);
     if (t < go) for (const k of ['ax', 'az', 'bx', 'bz', 'mx', 'mz', 'nx', 'nz']) p[k] += (w[k] - BASE[k]) * e;
@@ -137,23 +208,23 @@ const CLIPS = {
     const a = t * TAU, tap = max(0, sin((t - .62) / .26 * PI)) * (t > .62 && t < .88 ? 1 : 0), p = pose(SIT, { bowl: 1, cx: .11, dx: .25, dz: .85, hp: 14 });
     p.gx = .3 + .6 * cos(a * 2); p.gy = .5 + .3 * sin(a * 2); p.hy = 6 * sin(a * 2); p.hp += 4 * sin(a * 2); p.az = .4 * tap; p.ax += .3 * tap; p.tw = 26 * sin(a); p.ear = max(0, sin(a * 2)) * .6; p.eye = blink(t, .5, .025); return p; } },
   // Puppies
-  ball:    { name: 'Tennis ball', n: 32, s: 1.5, loop: 1, wait: 1, only: ['pup'], fps: 30, aim: 40, f(t) {
+  ball:    { name: 'Tennis ball', n: 32, s: 1.5, loop: 1, wait: 1, only: ['dog'], fps: 30, aim: 40, f(t) {
     const h = 1 - (2 * t - 1) ** 2, p = pose(SIT, { ball: 1, cx: .1, dx: .24 }), pop = max(0, 1 - abs(t - .5) / .14);
     p.hp = 20 - 34 * h; p.gx = .5; p.gy = .8 - 1.5 * h; p.dz += .03 * h + .05 * pop; p.dx += .05 * pop; p.mouth = pop > .3 ? .5 : 0; p.tw = 34 * sin(t * TAU * 3); return p; } },
-  dig:     { name: 'Digging', n: 24, s: .9, loop: 1, wait: 1, only: ['pup'], fps: 30, aim: 34, f(t) {
+  dig:     { name: 'Digging', n: 24, s: .9, loop: 1, wait: 1, only: ['dog'], fps: 30, aim: 34, f(t) {
     const a = t * TAU * 2, p = pose({ dirt: 1, hx: -.27, hz: .5, cx: .2, cz: .34, dx: .42, dz: .56, hp: 26, gx: .4, gy: .8, ta: 84, tc: 20 });
     p.ax = .46 + .15 * cos(a); p.az = .02 + .13 * max(0, sin(a)); p.bx = .46 - .15 * cos(a); p.bz = .02 + .13 * max(0, -sin(a)); p.ay = .1; p.by = -.1;
     p.hz += .012 * sin(a * 2); p.dz += .02 * sin(a * 2 + 1); p.hr = 4 * sin(a); p.ts = 30 * sin(a); return p; } },
-  bone:    { name: 'Bone', n: 32, s: 2.4, loop: 1, wait: 1, only: ['pup'], fps: 15, f(t) {
+  bone:    { name: 'Bone', n: 32, s: 2.4, loop: 1, wait: 1, only: ['dog'], fps: 15, f(t) {
     const a = t * TAU, g = sin(a * 4), p = pose(LOAF, { bone: 1, dx: .34, dz: .52, hp: 14, ax: .42, bx: .42, ay: .17, by: -.17, az: .05, bz: .05, tw: 40 });
     p.hr = 9 * sin(a) + 3 * g; p.hp += 5 * g; p.dz += .012 * g; p.happy = t > .5 ? 1 : 0; p.ts = 25 + 22 * sin(a * 3); return p; } },
-  flutter: { name: 'Butterfly', n: 48, s: 4, loop: 1, wait: 1, only: ['pup'], fps: 24, f(t) {
+  flutter: { name: 'Butterfly', n: 48, s: 4, loop: 1, wait: 1, only: ['dog'], fps: 24, f(t) {
     const [y, z] = FLY(t), p = pose(SIT, { fly: 1 }); p.hy = 34 * y; p.hp = -24 * (z - .95) - 4; p.hr = -8 * y; p.gx = -.9 * y; p.gy = -.9 * (z - .8); p.ear = max(0, sin(t * TAU * 3)) * .6; p.tw = 30 * sin(t * TAU * 4); return p; } },
   // Bunnies
   carrot:  { name: 'Carrot', n: 48, s: 4, loop: 1, wait: 1, only: ['bunny'], fps: 20, f(t) {
     const chew = sin(t * TAU * 9), eat = t < .86, up = eat ? min(1, t / .06) : 0, p = pose(SIT, { carrot: 1, cx: .05, dx: .18, ax: .16 + .16 * up, bx: .16 + .16 * up, az: .36 * up, bz: .36 * up, ay: .07, by: -.07, hp: 6 * up });
     p.dz += .012 * chew; p.hp += 2.5 * chew; p.happy = eat ? 0 : 1; p.eye = blink(t, .4); p.ear = max(0, chew) * .35; return p; } },
-  hop:     { name: 'Hopping', n: 40, s: 2.4, loop: 1, wait: 1, only: ['bunny'], fps: 30, f(t) {
+  hop:     { name: 'Hopping', n: 40, s: 2.4, loop: 1, wait: 1, big: 1, only: ['bunny'], fps: 30, f(t) {
     const q = t * 3 % 1, air = clamp((q - .22) / .6, 0, 1), up = 4 * air * (1 - air), p = pose({ dz: .84 }), low = q < .22 ? sin(q / .22 * PI) : q > .82 ? sin((q - .82) / .18 * PI) : 0;
     p.lift = .3 * up; p.sq = 1 - .13 * low; p.mx += .1 * up; p.nx += .1 * up; p.ax -= .06 * up; p.bx -= .06 * up; p.mz = p.nz = .06 * up; p.az = p.bz = .1 * up; p.ear = up; p.hp = -8 * up + 6 * low; p.yaw = t > 1 / 3 && t < 2 / 3 ? 360 * ease(air) : 0; p.happy = up > .25 ? 1 : 0; return p; } },
   plant:   { name: 'Growing a carrot', n: 48, s: 5, loop: 1, wait: 1, only: ['bunny'], fps: 15, aim: 40, f(t) {
@@ -181,7 +252,9 @@ const CLIPS = {
 // The tail sweeps to whichever side of the screen is behind the animal.
 const posed = (name, t, yaw) => { const p = CLIPS[name].f(t); if (cos(yaw * RAD) > .01) p.sweep *= -1; return p; };
 // Ways to pass the time while an agent works, and where in "lie down" to begin: a sitting animal has no need to stand up first.
-const waitsFor = kind => Object.keys(CLIPS).filter(k => CLIPS[k].wait && (!CLIPS[k].only || CLIPS[k].only.includes(kind)));
+// The animals and the loading animations, for the app's menu.
+const catalog = () => ({ animals: Object.keys(LOOKS).map(id => [id, LOOKS[id].name, LOOKS[id].kind]), waits: Object.fromEntries(Object.keys(KINDS).map(k => [k, waitsFor(k).map(w => [w, CLIPS[w].name])])) });
+const waitsFor = kind => Object.keys(CLIPS).filter(k => CLIPS[k].wait && (!CLIPS[k].only || CLIPS[k].only.includes(kind) || CLIPS[k].only.includes(BODY[kind].family)));
 const lieFrom = clip => clip === 'sit' || CLIPS[clip].wait ? .28 : 0;
 const frameTime = (clip, i) => clip.loop ? i / clip.n : i / (clip.n - 1);
 
@@ -264,10 +337,21 @@ const unit = a => { const l = sqrt(dot(a, a)) || 1; return [a[0] / l, a[1] / l, 
 const flat = v => [v[0], v[1] * CY - v[2] * CZ];
 const facing = n => n[1] * CZ + n[2] * CY;     // above 0 when a surface looks at the camera
 
-function skeleton(p, yaw, coat) {
+// The same pose for a body with other proportions.
+function fit(p, B) {
+  if (!B.legs) return p;
+  const o = { ...p }, hi = .35 + .65 * B.legs, up = v => B.z + max(0, v - .22) * B.legs + min(0, v - .22);
+  o.hz = up(p.hz); o.cz = B.level ? o.hz + B.tilt + (p.cz - p.hz) * B.level : up(p.cz); o.hx = p.hx * B.long; o.cx = p.cx * B.long;
+  o.dz = max(B.skull[1] + .02, o.cz + (p.dz - p.cz) * B.neck); o.dx = o.cx + (p.dx - p.cx) * B.reach;
+  for (const k of 'abmn') { const at = k < 'c' ? 'cx' : 'hx'; o[k + 'x'] = o[at] + (p[k + 'x'] - p[at]) * (B.level ? .5 : .5 + .5 * hi); o[k + 'y'] = p[k + 'y'] * B.wide; o[k + 'z'] = p[k + 'z'] * hi; }
+  if (B.toes) { const q = clamp((p.cz - p.hz) * 5, 0, 1); o.mx -= .2 * q; o.nx -= .2 * q; o.my += .05 * q; o.ny -= .05 * q; o.ax += .05 * q; o.bx += .05 * q; }   // sits with its hind feet out to the sides
+  return o;
+}
+function skeleton(p0, yaw, coat) {
+  const B = BODY[coat.kind], p = fit(p0, B), P = B.legs ? B.z + .135 * B.legs + .06 : .42, limb = B.limb || 1, bone = .235 * (B.legs ? .35 + .65 * B.legs : 1);
   const y = (yaw + p.yaw) * RAD, cy = cos(y), sy = sin(y), cr = cos(p.roll * RAD), sr = sin(p.roll * RAD), cp = cos(p.pit * RAD), sp = sin(p.pit * RAD);
   const dir = (a, b, c) => { const x = a * cp + c * sp, z = c * cp - a * sp, l = b * cr - z * sr; return [x * cy - l * sy, x * sy + l * cy, b * sr + z * cr]; };
-  const pt = (a, b, c) => { const d = dir(a, b, c - .42); d[2] = (d[2] + .42 + p.lift) * p.sq; return d; };
+  const pt = (a, b, c) => { const d = dir(a, b, c - P); d[0] -= sy * p.shift; d[1] += cy * p.shift; d[2] = (d[2] + P + p.lift) * p.sq; return d; };
   const hip = pt(p.hx, 0, p.hz), chest = pt(p.cx, 0, p.cz), H = pt(p.dx, p.dy, p.dz);
 
   const a = p.hy * RAD, b = p.hp * RAD, r = p.hr * RAD;
@@ -277,49 +361,72 @@ function skeleton(p, yaw, coat) {
   const onHead = (x, s, v) => add(add(add(H, F, x), L, s), U, v);
 
   const leg = (k, tx, tz, bend, r0, side) => {
-    const T = [tx, side * .13, tz], P = [p[k + 'x'], p[k + 'y'], p[k + 'z'] + .085];
-    const d = hypot(P[0] - T[0], P[1] - T[1], P[2] - T[2]), h = sqrt(max(0, .235 ** 2 - (d / 2) ** 2)) * (bend < 0 ? .35 : .6);
+    const T = [tx, side * .13 * (B.legs ? .4 + .6 * B.wide : 1), tz], P = [p[k + 'x'], p[k + 'y'], p[k + 'z'] + .085 * limb];
+    const d = hypot(P[0] - T[0], P[1] - T[1], P[2] - T[2]), h = sqrt(max(0, bone ** 2 - (d / 2) ** 2)) * (bend < 0 ? .35 : .6);
     const vx = P[0] - T[0], vz = P[2] - T[2], vl = hypot(vx, vz) || 1;
     const K = [(T[0] + P[0]) / 2 - vz / vl * h * bend, (T[1] + P[1]) / 2, (T[2] + P[2]) / 2 + vx / vl * h * bend];
-    return { top: pt(...T), knee: pt(...K), ankle: pt(...P), toe: pt(P[0] + .07, P[1], P[2] - .005), r0 };
+    return { top: pt(...T), knee: pt(...K), ankle: pt(...P), toe: pt(P[0] + .07 * limb, P[1], P[2] - .005), out: pt(P[0] + .03, P[1] + side * (B.toes ? .1 : .075), P[2] - .01), in: pt(P[0] + .06, P[1] - side * (B.toes ? .085 : .06), P[2] - .01), r0: r0 * limb, limb };
   };
   const legs = [leg('a', p.cx + .03, p.cz - .06, -1, .105, 1), leg('b', p.cx + .03, p.cz - .06, -1, .105, -1), leg('m', p.hx - .01, p.hz - .04, 1, .14, 1), leg('n', p.hx - .01, p.hz - .04, 1, .14, -1)];
 
-  const tail = [], n = coat.kind === 'cat' ? 13 : coat.kind === 'pup' ? 6 : 1, sl = coat.kind === 'cat' ? .068 : .072;
-  let q = [p.hx - .13, 0, p.hz + .07 - max(0, .4 - p.hz) * 1.45];
+  const T = B.tail, tail = [], n = T.n, [lift, curl] = T.lock || [p.ta, p.tc], low = T.lock || B.legs ? T.r[0] * .7 : .07;
+  let q = B.legs || T.lock ? [p.hx - T.back, 0, p.hz + T.up] : [p.hx - .13, 0, p.hz + .07 - max(0, .4 - p.hz) * 1.45];
   for (let i = 0; i <= n; i++) {
-    const w = pt(...q); w[2] = max(w[2], .07); tail.push(w);
-    const el = (p.ta + p.tc * i / n) * RAD, az = (p.ts + p.sweep + p.tw * i / n) * RAD;
-    q = add(q, [-cos(el) * cos(az), sin(az), sin(el) * cos(az)], sl);
+    const w = pt(...q); w[2] = max(w[2], low); tail.push(w);
+    const el = (lift + curl * i / n) * RAD, az = (p.ts + (T.lock ? p.sweep * .5 : p.sweep) + p.tw * i / n) * RAD;
+    q = add(q, [-cos(el) * cos(az), sin(az) * (T.lock ? max(.35, abs(cos(el))) : 1), sin(el) * cos(az)], T.sl);
   }
 
-  const ears = [1, -1].map(s => {
-    const tw = p.ear * .07;
-    if (coat.kind === 'bunny') return { base: onHead(-.02, .12 * s, .2), tip: onHead(-.12 - tw, .19 * s, .78 - tw), ra: .085, rb: .07 };
-    if (coat.kind === 'pup') return { base: onHead(-.02, .27 * s, .2), tip: onHead(.02 + tw, .39 * s, -.12 + tw), ra: .09, rb: .125 };
-    return { base: onHead(-.01, .165 * s, .13), tip: onHead(-.02, (.235 + tw) * s, .51 - tw), ra: .12, rb: .024 };
-  });
-  return { pt, hip, chest, H, F, L, U, legs, tail, ears, onHead, side: dir(0, 1, 0), fore: dir(1, 0, 0), up: dir(0, 0, 1) };
+  const tw = p.ear * .07, e = B.ear;
+  const ears = e ? [1, -1].map(s => ({ base: onHead(e[0], e[1] * s, e[2]), tip: onHead(e[3] + e[9] * tw, (e[4] + e[10] * tw) * s, e[5] + e[11] * tw), ra: e[6], rb: e[7] })) : [];
+  return { B, pt, at: (a, b, c) => pt(a + B.out, b, c), hipR: B.hip + clamp(.49 - p0.hz, 0, .24) * .29 * (B.swell ?? 1) + p.br, chestR: B.chest + p.br, wing: [p0.az, p0.bz], hip, chest, H, F, L, U, legs, tail, ears, onHead, side: dir(0, 1, 0), fore: dir(1, 0, 0), up: dir(0, 0, 1) };
 }
 
 function prim(a, b, ra, rb, k) { return { a: flat(a), b: flat(b), ra, rb, k, a3: a, b3: b }; }
 
 function bodyGroups(p, S, coat) {
   const order = v => v[1] + .2 * v[2], out = [];
-  out.push({ id: 'torso', at: order(lerp3(S.hip, S.chest, .5)), prims: [prim(S.hip, S.chest, (.2 + clamp(.49 - p.hz, 0, .24) * .29) + p.br, .17 + p.br, .1), prim(S.chest, S.H, .155, .145, .16)] });
-  S.legs.forEach((g, i) => out.push({ id: 'leg', leg: g, front: i < 2, at: order(lerp3(g.top, g.ankle, .65)), anchor: flat(g.top), quiet: g.r0 * 1.55, prims: [prim(g.top, g.knee, g.r0, .086, .12), prim(g.knee, g.ankle, .086, .076, .06), prim(g.ankle, g.toe, .078, .07, .07)] }));
-  const t = S.tail, tp = [];
-  if (coat.kind === 'bunny') tp.push(prim(t[0], t[1], .11, .12, .04));
-  else for (let i = 0; i < t.length - 1; i++) { const r = j => coat.kind === 'cat' ? .066 - .022 * j / t.length : .08 - .035 * j / t.length; tp.push(prim(t[i], t[i + 1], r(i), r(i + 1), i ? .004 : .08)); }
-  out.push({ id: 'tail', at: order(t[min(t.length - 1, 4)]) - .02, anchor: flat(t[0]), quiet: .16, prims: tp });
-  out.push(headGroup(S, coat, order(S.H) + .08));
+  const B = S.B, T = B.tail, along = k => lerp3(S.hip, S.chest, k), spike = (v, r) => prim(v, add(v, S.up, r * 1.9), r, r * .3, .02);
+  const torso = [prim(S.hip, S.chest, S.hipR, S.chestR, .1), prim(S.chest, S.H, ...B.throat, .16)], spikes = [];
+  if (B.toes) { const q = clamp((S.chest[2] - S.hip[2]) * 14, 0, 1) * (S.up[2] > .5 ? 1 : 0); if (q) torso.push(prim(add(S.chest, S.up, -.1), add(S.hip, S.up, -.04), .13 * q, .12 * q, .05), prim(S.legs[0].ankle, S.legs[1].ankle, .06 * q, .06 * q, .03)); }   // it sits on its belly
+  if (coat.ridges) for (const k of [0, .36, .72]) spikes.push(spike(add(along(k), S.up, S.hipR * .86), .058));
+  out.push({ id: 'torso', at: order(along(.5)), prims: [...torso, ...spikes], spikes });
+  S.legs.forEach((g, i) => {
+    const at = order(lerp3(g.top, g.ankle, .65)), k = g.limb, side = i % 2 ? -1 : 1;
+    if (B.beak && i < 2) {                         // wings: folded along the back, or as high as a paw would be
+      const w = clamp((S.wing[i] - .16) / .7, 0, 1), root = add(add(S.chest, S.side, .15 * side), S.up, .02), tip = lerp3(add(add(add(S.hip, S.fore, -.24), S.side, .2 * side), S.up, -.06), add(add(add(S.chest, S.fore, -.08), S.side, .66 * side), S.up, .08 + .5 * w), min(1, w * 1.6));
+      return out.push({ id: 'wing', fill: coat.wing, at: order(lerp3(root, tip, .5)) + .06, anchor: flat(root), quiet: .05, prims: [prim(root, lerp3(root, tip, .5), .1, .135, .04), prim(lerp3(root, tip, .5), tip, .135, .05, .04)] });
+    }
+    if (B.beak) return out.push({ id: 'foot', fill: coat.beak, at, prims: [prim(g.knee, g.ankle, .034, .032, .01), ...[g.toe, g.out, g.in].map(v => prim(g.ankle, v, .032, .028, .01))] });
+    const p = [prim(g.top, g.knee, g.r0, .086 * k, .12 * k), prim(g.knee, g.ankle, .086 * k, .076 * k, .06), prim(g.ankle, g.toe, .078 * k, .07 * k, .07 * k)];
+    if (B.toes) p.push(prim(g.ankle, g.out, .034, .036, .01), prim(g.ankle, g.in, .034, .036, .01));
+    out.push({ id: 'leg', leg: g, front: i < 2, at, anchor: flat(g.top), quiet: g.r0 * 1.55, prims: p });
+  });
+  const t = S.tail, tp = [], ts = [], r = j => T.r[0] - T.r[1] * j / t.length + (coat.fat ? .062 * sin(PI * min(1, j / T.n * 1.15)) : 0);
+  for (let i = 0; i < t.length - 1; i++) tp.push(prim(t[i], t[i + 1], r(i), r(i + 1), i ? .004 : T.k));
+  if (coat.ridges) for (const i of [1, 3, 5, 7]) ts.push(spike(add(t[i], S.up, r(i) * .8), .055 - .004 * i));
+  out.push({ id: 'tail', at: order(t[min(t.length - 1, 4)]) - .02, anchor: flat(t[0]), quiet: T.r[0] > .09 ? T.r[0] * 1.7 : .16, prims: [...tp, ...ts], links: tp, spikes: ts });
+  const headAt = order(S.H) + .08;
+  if (coat.collar || coat.bandana || coat.bowtie) out.push({ id: 'neck', prims: [], at: S.F[1] > -.1 ? headAt - .002 : max(order(along(.5)), order(S.chest)) + .02 });
+  out.push(...headGroups(p, S, coat, headAt));
   return out;
 }
-function headGroup(S, coat, at = 0) {
-  const h = [coat.kind === 'cat' ? prim(S.onHead(0, -.06, 0), S.onHead(0, .06, 0), .27, .27, .14) : prim(S.onHead(0, -.085, 0), S.onHead(0, .085, 0), .28, .28, .12)];
-  if (coat.kind === 'pup') h.push(prim(S.onHead(.12, 0, -.1), S.onHead(.3, 0, -.1), .17, .13, .09));
-  for (const e of S.ears) h.push(prim(e.base, e.tip, e.ra, e.rb, coat.kind === 'pup' ? .02 : .06));
-  return { id: 'head', at, prims: h };
+function headGroups(p, S, coat, at = 0) {
+  const B = S.B, on = S.onHead, [w, r, k] = B.skull, h = [prim(on(0, -w, 0), on(0, w, 0), r, r, k)], n = B.snout, out = [], ahead = S.F[1] > -.1 ? .01 : -.01;
+  if (n) h.push(prim(on(n[0], 0, n[2]), on(n[1], 0, n[2]), n[3], n[4], n[5]));
+  if (B.lump) for (const s of [1, -1]) { const [x, y, z, q] = B.lump, v = on(x, y * s, z); h.push(prim(v, v, q, q, .03)); }
+  if (B.cheek) for (const s of [1, -1]) { const [x, y, z, q] = B.cheek, f = (coat.cheeks ? .035 : 0) + p.cheek * .07, v = on(x, (y + f * .6) * s, z - f * .2); h.push(prim(v, v, q + f, q + f, .06)); }
+  if (B.jaws) {
+    const [a, b] = B.jaws, m = p.mouth * .62, l = b - a - .03;
+    h.push(prim(on(a, 0, -.02), on(b, 0, -.035), .135, .098, .06), prim(on(b, .045, .035), on(b, -.045, .035), .05, .05, .03), prim(on(a, 0, -.075), on(a + l * cos(m), 0, -.085 - l * sin(m)), .105, .075, .02));
+    if (p.mouth > .1) out.push({ id: 'gape', fill: '#e8536b', at: at - .005, prims: [prim(on(a, 0, -.05), on(a + l * .8 * cos(m / 2), 0, -.06 - l * .8 * sin(m / 2)), .1, .05 + .05 * p.mouth, .01)] });
+  }
+  if (coat.crest) for (const [x, z, y, u] of [[.02, .2, -.05, .47], [-.06, .2, -.2, .42], [-.13, .15, -.32, .3]]) h.push(prim(on(x, 0, z), on(y, 0, u), .06, .026, .03));
+  for (const e of S.ears) h.push(prim(e.base, e.tip, e.ra, e.rb, B.ear[8]));
+  out.push({ id: 'head', at, prims: h });
+  if (B.beak) { const m = p.mouth * .1; out.push({ id: 'beak', fill: coat.beak, at: at + ahead, prims: [prim(on(.22, 0, -.045 + m * .3), on(.37, 0, -.08 + m * .8), .064, .02, .01), prim(on(.22, 0, -.07 - m * .4), on(.33, 0, -.1 - m), .052, .022, .01)] }); }
+  if (coat.hat) out.push({ id: 'hat', fill: coat.hat, at: at + .012, prims: [prim(on(-.05, -.07, .15), on(-.05, .07, .15), .165, .165, .05), prim(on(-.05, 0, .2), on(-.07, 0, .3), .14, .09, .05)] }, { id: 'bobble', fill: '#fff6e6', at: at + .013, prims: [prim(on(-.08, 0, .41), on(-.08, 0, .41), .075, .075, .01)] });
+  return out;
 }
 
 /* ---------- drawing ---------- */
@@ -333,7 +440,7 @@ function blob(c, a, b, ra, rb, fill) {
 // Draws in the plane that touches the surface at `pos`, so decals foreshorten as the animal turns.
 function decal(c, pos, n, S, fn, least = .04) {
   if (facing(n) < least) return;
-  const t1 = unit(add(S.L, n, -dot(S.L, n))), t2 = unit(add(S.U, n, -dot(S.U, n))), q = flat(pos), a = flat(t1), b = flat(t2);
+  const top = abs(dot(S.U, n)) > .92 ? S.F : S.U, t2 = unit(add(top, n, -dot(top, n))), t1 = cross(t2, n), q = flat(pos), a = flat(t1), b = flat(t2);
   c.save(); c.transform(a[0], a[1], -b[0], -b[1], q[0], q[1]); fn(c); c.restore();
 }
 const oval = (c, x, y, rx, ry, fill) => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fillStyle = fill; c.fill(); };
@@ -346,28 +453,95 @@ function band(c, pts, w, col) {
 const arcPts = (at, e1, e2, r, a0, a1, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n, d = add(e1.map(v => v * cos(a)), e2, sin(a)); return [add(at, d, r), d]; });
 
 function headMarks(c, S, coat) {
-  const { onHead: at, F, L, U } = S, N = (a, b, d) => unit(add(add(F.map(v => v * a), L, b), U, d));
-  if (coat.points || coat.ears) for (const e of S.ears) blob(c, flat(lerp3(e.base, e.tip, coat.points ? .34 : 0)), flat(e.tip), coat.points ? .1 : e.ra, e.rb + .01, coat.points || coat.ears);
+  const { B, onHead: at, F, L, U } = S, N = (a, b, d) => unit(add(add(F.map(v => v * a), L, b), U, d)), seen = (n, k = 2.4) => clamp(facing(n) * k + .1, 0, 1);
+  const patch = (a, b, ra, rb, n, col) => { const w = seen(N(...n)); if (w) blob(c, flat(at(...a)), flat(at(...b)), ra * w, rb * w, col); };
+  const dab = (x, y, z, n, rx, ry, col) => decal(c, at(x, y, z), N(...n), S, k => oval(k, 0, 0, rx, ry, col), .02);
+  if (coat.facemask) {                             // white from the brow down, leaving a dark cap
+    for (const s of [1, -1]) patch([.13, .13 * s, -.08], [.02, .1 * s, -.2], .12, .13, [.7, .6 * s, -.15], coat.facemask);
+    patch([.34, 0, -.1], [.1, 0, -.18], .13, .2, [.95, 0, -.2], coat.facemask); patch([.27, 0, 0], [.25, 0, .07], .06, .035, [.95, 0, .1], coat.facemask);
+  }
+  if (coat.mask) { patch([.3, 0, -.09], [.14, 0, -.15], .175, .15, [.95, 0, -.1], coat.mask); for (const s of [1, -1]) dab(.26, .165 * s, .03, [.9, .42 * s, .06], .095, .1, coat.mask); }
+  if (coat.blaze) { patch([.36, 0, -.1], [.14, 0, -.17], .125, .16, [.95, 0, -.15], coat.blaze); patch([.29, 0, -.02], [.17, 0, .22], .06, .036, [.9, 0, .35], coat.blaze); }
+  if (coat.tan) { patch([.44, 0, -.1], [.2, 0, -.15], .1, .13, [.9, 0, -.3], coat.tan); for (const s of [1, -1]) dab(.2, .09 * s, .135, [.8, .3 * s, .5], .036, .028, coat.tan); }
+  if (coat.brows) for (const s of [1, -1]) dab(.225, .11 * s, .145, [.8, .35 * s, .45], .04, .03, coat.brows);
+  if (coat.patch) dab(.25, -.155, .03, [.9, -.42, .06], .115, .125, coat.patch);
+  if (coat.spots && B.family !== 'gecko') for (const [x, y, z, q] of [[.1, .06, .24, .042], [.2, .15, .15, .03], [-.12, -.1, .22, .05], [-.2, .12, .1, .05], ...(coat.lots ? [[.02, -.16, .2, .04], [.12, .23, -.08, .035], [-.24, -.1, -.02, .045], [.2, -.02, .17, .026], [.3, .1, -.1, .02]] : [])]) dab(x, y, z, [x, y, z], q, q, coat.spots);
+  if (coat.points || coat.ears) for (const e of S.ears) blob(c, flat(lerp3(e.base, e.tip, coat.points ? .34 : 0)), flat(e.tip), coat.points ? .1 : e.ra + .004, e.rb + .01, coat.points || coat.ears);
   if (coat.chin) {                                 // follows the jaw: the head's own outline cuts it off below
-    const k = coat.kind === 'pup' ? .15 : 0, w = clamp(facing(N(.93, 0, -.36)) * 2.4 + .1, 0, 1), a = flat(at(.24 + k, 0, -.115)), b = flat(at(.17 + k, 0, -.235));
+    const k = B.chin || 0, w = seen(N(.93, 0, -.36)), a = flat(at(.24 + k, 0, -.115)), b = flat(at(.17 + k, 0, -.235));
     if (w) blob(c, a, b, .05 * w, .105 * w, coat.chin);
   }
-  if (coat.stripe) for (const s of [-.09, 0, .09]) band(c, [.75, .95, 1.15].map(a => [at(.28 * cos(a), s, .28 * sin(a)), N(cos(a), s * 1.5, sin(a))]), .036, coat.stripe);
+  if (B.family === 'hamster') {
+    if (coat.belly) patch([.24, 0, -.12], [.1, 0, -.2], .13, .2, [.95, 0, -.25], coat.belly);
+    if (coat.belly) for (const s of [1, -1]) patch([.16, .2 * s, -.13], [.1, .22 * s, -.17], .1, .1, [.7, .65 * s, -.2], coat.belly);
+    for (const e of S.ears) blob(c, flat(lerp3(e.base, e.tip, .7)), flat(e.tip), .03, .045, '#eeb0a6');
+  }
+  if (coat.backstripe) band(c, Array.from({ length: 9 }, (_, i) => { const a = (.5 + i * .3); return [at(.27 * cos(a), 0, .27 * sin(a)), N(cos(a), 0, sin(a))]; }), .06, coat.stripe);
+  else if (coat.stripe) for (const s of [-.09, 0, .09]) band(c, [.75, .95, 1.15].map(a => [at(.28 * cos(a), s, .28 * sin(a)), N(cos(a), s * 1.5, sin(a))]), .036, coat.stripe);
+  if (coat.wrinkles) for (const [z, w] of [[.135, .1], [.19, .07]]) band(c, [-1, -.5, 0, .5, 1].map(k => [at(.25 - (z - .135) * .8, k * w, z - .022 * abs(k)), N(.8, k * .3, .5)]), .02, coat.line);
+  if (coat.spots && B.family === 'gecko') for (const [x, y, z, q] of [[0, 0, .18, .034], [.1, .06, .14, .024], [.1, -.06, .14, .024], [-.1, .1, .13, .032], [-.1, -.1, .13, .032], [.2, 0, .1, .02]]) dab(x, y, z, [x * .5, y, z], q, q, coat.spots);
+  if (coat.belly && B.jaws) { const w = clamp(facing(F) * 2 + 1, 0, 1), m = flat(at(B.jaws[1] - .08, 0, -.185)), t = flat(at(.05, 0, -.215)); if (w) blob(c, m, t, .066 * w, .1 * w, coat.belly); }
 }
 function face(c, p, S, coat) {
-  const { onHead: at, F, L, U } = S, N = (a, b, d) => unit(add(add(F.map(v => v * a), L, b), U, d));
-  const cat = coat.kind === 'cat', wide = cat ? .125 : .15;
-  for (const s of [1, -1]) decal(c, at(.245, wide * s, .01), N(.93, .36 * s, .04), S, k => {
-    k.translate(p.gx * .026, p.gy * .022);
-    k.lineCap = 'round'; k.strokeStyle = coat.lid; k.lineWidth = .026;
+  const { B, onHead: at, F, L, U } = S, N = (a, b, d) => unit(add(add(F.map(v => v * a), L, b), U, d));
+  const E = B.eye, [ex, ey, ez] = E.at, [na, nb, nd] = E.n, cool = coat.shades || p.shades > .5;
+  if (coat.blush) for (const s of [1, -1]) decal(c, at(.2, .235 * s, -.07), N(.72, .7 * s, -.05), S, k => oval(k, 0, 0, .05, .036, '#f59a94'), .05);
+  if (coat.cheekdots) for (const s of [1, -1]) decal(c, at(.17, .185 * s, -.075), N(.65, .75 * s, -.1), S, k => oval(k, 0, 0, .046, .042, '#f58a5c'), .05);
+  if (cool) {
+    const lens = s => at(ex + .02, ey * 1.04 * s, ez), a = flat(lens(1)), b = flat(lens(-1));
+    if (facing(F) > -.2) { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineWidth = .03; c.lineCap = 'round'; c.strokeStyle = '#17151c'; c.stroke(); }
+    for (const s of [1, -1]) decal(c, lens(s), N(na, nb * .6 * s, .1), S, k => { k.beginPath(); k.roundRect(-.095, -.062, .19, .125, .05); k.fillStyle = '#17151c'; k.fill(); k.beginPath(); k.moveTo(-.05, .02); k.lineTo(-.005, -.03); k.lineWidth = .018; k.lineCap = 'round'; k.strokeStyle = 'rgba(255,255,255,.7)'; k.stroke(); }, -.1);
+  } else for (const s of [1, -1]) decal(c, at(ex, ey * s, ez), N(na, nb * s, nd), S, k => {
+    k.translate(p.gx * .026 * E.r, p.gy * .022 * E.r); k.scale(E.r, E.r);
+    const dark = coat.mask || coat.patch && s < 0, lid = dark ? '#cbb7a0' : coat.lid, iris = s < 0 && coat.eye2 || coat.eye;
+    k.lineCap = 'round'; k.strokeStyle = lid; k.lineWidth = .026;
     if (p.dizzy > .5) { k.beginPath(); for (const m of [1, -1]) { k.moveTo(-.045, -.045 * m); k.lineTo(.045, .045 * m); } k.stroke(); return; }
     if (p.happy > .5) { k.beginPath(); k.arc(0, .03, .06, PI * 1.12, PI * 1.88); k.stroke(); return; }
     if (p.eye < .2) { k.beginPath(); k.arc(0, -.025, .06, PI * .14, PI * .86); k.stroke(); return; }
-    if (!cat) { oval(k, 0, 0, .052, .058 * p.eye, coat.eye); return; }
-    oval(k, 0, 0, .086, .09 * p.eye, coat.eye); oval(k, 0, 0, .061, max(.008, .09 * p.eye - .025), coat.pupil);
+    if (E.look === 'dot') { oval(k, 0, 0, .052, .058 * p.eye, coat.eye); if (E.shine || coat.patch) oval(k, .017, -.02 * p.eye, .015, .015 * p.eye, '#fff'); return; }
+    oval(k, 0, 0, .086, .09 * p.eye, iris);
+    if (E.look === 'slit') oval(k, 0, 0, .024, max(.008, .074 * p.eye), coat.pupil); else oval(k, 0, 0, .061, max(.008, .09 * p.eye - .025), coat.pupil);
   }, .02);
-  if (p.mouth > .12) decal(c, at(coat.kind === 'pup' ? .4 : .26, 0, -.14), N(1, 0, -.3), S, k => oval(k, 0, .01, .036 + .012 * p.mouth, .02 + .045 * p.mouth, '#e8536b'), .1);
-  if (coat.nose) decal(c, at(.43, 0, -.065), N(1, 0, .1), S, k => oval(k, 0, 0, .048, .036, coat.nose), -.16);
+  if (coat.tongue && p.mouth <= .12) decal(c, at(B.mouth[0], 0, B.mouth[1]), N(1, 0, -.2), S, k => { k.beginPath(); k.roundRect(-.038, -.015, .076, .105, [.01, .01, .038, .038]); k.fillStyle = '#f07f90'; k.fill(); }, .05);
+  if (p.mouth > .12 && B.mouth) decal(c, at(B.mouth[0], 0, B.mouth[1]), N(1, 0, -.3), S, k => oval(k, 0, .01, .036 + .012 * p.mouth, .02 + .045 * p.mouth, '#e8536b'), .1);
+  if (coat.nose && B.nose) decal(c, at(B.nose[0], 0, B.nose[1]), N(1, 0, .1), S, k => oval(k, 0, 0, B.nose[2], B.nose[3], coat.nose), -.16);
+  if (coat.smile) band(c, Array.from({ length: 11 }, (_, i) => { const a = -1.5 + i * .3, d = [cos(a), sin(a)]; return [at(.19 + .155 * d[0], .15 * d[1], -.055 + .04 * a * a / 2.2), N(d[0], d[1], -.1)]; }), .018, coat.line);
+  if (B.jaws) {
+    const [a, b] = B.jaws, side = k => [1, -1].forEach(s => k(s, N(.12, s, -.05)));
+    side((s, n) => { if (p.mouth < .1 && facing(n) > .22) band(c, [[a - .06, .125, -.02], [a + .06, .125, -.075], [b - .14, .108, -.095], [b + .02, .08, -.09]].map(([x, y, z]) => [at(x, y * s, z), n]), .018, coat.line); });
+    if (coat.teeth) { side((s, n) => { for (let i = 0; i < 5; i++) decal(c, at(a + .09 + i * .082, (.124 - i * .008) * s, -.09), n, S, k => { k.beginPath(); k.moveTo(-.021, -.012); k.lineTo(.021, -.012); k.lineTo(0, .042); k.closePath(); k.fillStyle = '#fff'; k.fill(); }, .1); });
+      for (const y of [-.055, 0, .055]) decal(c, at(b + .095, y, -.08), N(1, 0, 0), S, k => { k.beginPath(); k.moveTo(-.02, -.01); k.lineTo(.02, -.01); k.lineTo(0, .04); k.closePath(); k.fillStyle = '#fff'; k.fill(); }, .1); }
+    for (const s of [1, -1]) decal(c, at(b + .07, .042 * s, .045), N(.8, .1 * s, .5), S, k => oval(k, 0, 0, .014, .011, coat.line), .05);
+  }
+}
+const pants = (c, S, coat) => { const n = unit(add(S.fore.map(v => -v), S.up, -.3)), w = clamp(facing(n) * 1.3 + .62, 0, 1), m = flat(add(S.hip, n, .15)); if (w) blob(c, [m[0], m[1] - .03], [m[0], m[1] + .1], .19 * w, .2 * w, coat.pants); };
+// Markings and clothes on the body. The caller has already cut the drawing to the part's own outline.
+function bodyMarks(c, S, coat) {
+  const { B } = S, along = k => lerp3(S.hip, S.chest, k), ring = a => unit(add(S.side.map(v => v * cos(a)), S.up, sin(a))), R = k => S.hipR + (S.chestR - S.hipR) * k;
+  if (coat.belly) {                                // up the front when it sits up, and along the underside of the low ones
+    const [lean, off, fat, under] = B.belly, n = unit(add(S.fore, S.up, lean)), w = clamp(under ? (facing(S.fore) - .72) * 6 : facing(n) * 2.2, 0, 1), low = k => flat(add(along(k), S.up, -R(k)));
+    const side = clamp((.68 - abs(facing(S.fore))) * 5, 0, 1); if (under && side) blob(c, low(.05), low(1.1), S.hipR * .5 * side, S.chestR * .5 * side, coat.belly);
+    if (w) blob(c, flat(add(along(.25), n, S.hipR * off)), flat(add(along(1), n, S.chestR * off)), S.hipR * fat * w, S.chestR * (fat + .06) * w, coat.belly);
+  }
+  if (coat.chest) {
+    const n = unit(add(S.fore, S.up, .15)), look = facing(n);
+    if (look > -.05) { const m = flat(add(lerp3(S.chest, S.H, .16), n, .13)), z = flat(add(lerp3(S.chest, S.H, .62), n, .1)), h = flat(S.H), k = clamp(look * 1.6 + .25, 0, 1) * clamp((hypot(m[0] - h[0], m[1] - h[1]) - .23) / .07, 0, 1); if (k) blob(c, m, z, .12 * k, .115 * k, coat.chest); }
+  }
+  if (coat.pants) pants(c, S, coat);
+  if (coat.backstripe) band(c, [-.4, 0, .4, .8, 1.1].map(k => [add(along(k), S.up, R(k) * .97), S.up]), .07, coat.stripe);
+  if (coat.spots) for (const [k, a, q] of B.family === 'gecko' ? [[-.1, 1.57, .04], [.12, 1.1, .036], [.12, 2.04, .036], [.38, 1.57, .042], [.62, 1.05, .036], [.62, 2.09, .036], [.88, 1.57, .04], [.3, .5, .03], [.3, 2.64, .03], [.8, .5, .03], [.8, 2.64, .03]]
+    : [[.05, .9, .05], [.3, .2, .058], [.62, .75, .046], [.95, .1, .04], [.1, 2.3, .055], [.42, 2.9, .05], [.75, 2.2, .044], [.5, 1.5, .04], [-.35, 1.7, .05], ...(coat.lots ? [[.18, -.3, .036], [.48, .5, .034], [.8, -.3, .034], [.25, 3.4, .036], [.6, 2.6, .036], [.88, 3.3, .032], [.24, 1.2, .034], [.7, 1.2, .03], [-.1, .1, .034], [-.1, 3, .036]] : [])]) decal(c, add(along(k), ring(a), R(k) * .98), ring(a), S, g => oval(g, 0, 0, q, q * .94, coat.spots), .02);
+  if (coat.jumper) {
+    const a = add(S.hip, S.fore, .02), b = lerp3(S.chest, S.H, .3), pale = 'rgba(255,255,255,.75)'; blob(c, flat(a), flat(S.chest), S.hipR + .02, S.chestR + .02, coat.jumper); blob(c, flat(S.chest), flat(b), S.chestR + .02, B.throat[1] + .03, coat.jumper);
+    for (const k of [.12, .38, .64, .9]) band(c, Array.from({ length: 15 }, (_, i) => { const d = ring(-.6 + i * .31); return [add(along(k), d, R(k)), d]; }), .042, pale);
+  }
+}
+function neckwear(c, S, coat) {
+  const { B } = S;
+  const neck = unit(add(S.H, S.chest, -1)), out = unit(add(S.fore, neck, -dot(S.fore, neck))), loop = (t, r) => Array.from({ length: 25 }, (_, i) => { const a = i / 24 * TAU, d = add(out.map(v => v * cos(a)), S.side, sin(a)); return [add(lerp3(S.chest, S.H, t), d, r), d]; });
+  if (coat.collar) { band(c, loop(.2, B.throat[0] + .015), .055, coat.collar); decal(c, add(lerp3(S.chest, S.H, .12), out, B.throat[0] + .02), out, S, k => oval(k, 0, .015, .036, .036, '#ffc93c'), .1); }
+  if (coat.bandana) { band(c, loop(.22, B.throat[0] + .015), .07, coat.bandana); decal(c, add(lerp3(S.chest, S.H, .2), out, B.throat[0] + .02), out, S, k => { k.beginPath(); k.moveTo(-.16, -.03); k.lineTo(.16, -.03); k.lineTo(0, .2); k.closePath(); k.lineJoin = 'round'; k.lineWidth = .03; k.strokeStyle = k.fillStyle = coat.bandana; k.fill(); k.stroke(); for (const [x, y] of [[-.06, .02], [.06, .02], [0, .09]]) oval(k, x, y, .015, .015, '#fff'); }, .1); }
+  if (coat.bowtie) decal(c, add(lerp3(S.chest, S.H, .1), out, B.throat[0] + .02), out, S, k => { k.beginPath(); for (const m of [1, -1]) { k.moveTo(0, 0); k.lineTo(.12 * m, -.065); k.lineTo(.12 * m, .065); k.closePath(); } k.lineJoin = 'round'; k.lineWidth = .03; k.strokeStyle = k.fillStyle = coat.bowtie; k.fill(); k.stroke(); oval(k, 0, 0, .032, .036, '#fff'); oval(k, 0, 0, .022, .026, coat.bowtie); }, .1);
 }
 function bones(c, S) {
   const chain = (pts, col) => {
@@ -382,7 +556,8 @@ function bones(c, S) {
 function star(c, x, y, r, a, fill) { c.beginPath(); for (let i = 0; i < 10; i++) { const q = a + i * PI / 5, s = i % 2 ? r * .48 : r; c.lineTo(x + s * sin(q), y - s * cos(q)); } c.closePath(); c.lineJoin = 'round'; c.lineWidth = r * .9; c.strokeStyle = '#fff'; c.stroke(); c.fillStyle = fill; c.fill(); }
 // Things on the ground around the animal, placed in its own space so they turn with it.
 const ringed = (c, col, w = .11) => { c.lineJoin = c.lineCap = 'round'; c.strokeStyle = '#fff'; c.lineWidth = w; c.stroke(); c.fillStyle = col; c.fill(); };
-const shape = (c, S, pts) => { c.beginPath(); pts.forEach((v, i) => { const q = flat(S.pt(...v)); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.closePath(); };
+const shape = (c, S, pts) => { c.beginPath(); pts.forEach((v, i) => { const q = flat(S.at(...v)); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.closePath(); };
+const BEHIND = {}, FRONT = {};                      // zoo.js adds to these: what to draw for each thing in a pose, on either side of the animal
 function propsBehind(c, p, S, t, ink) {
   if (p.desk > .05) {                              // a laptop: this is the keyboard half, the lid goes on after the animal
     const w = .27, x0 = .36, x1 = .7, z = .035;
@@ -391,35 +566,36 @@ function propsBehind(c, p, S, t, ink) {
     shape(c, S, [[x0 + .08, -w + .04, z], [x0 + .08, w - .04, z], [x1 - .05, w - .04, z], [x1 - .05, -w + .04, z]]); c.fillStyle = '#6d7384'; c.fill();
   }
   if (p.dirt > .05) {                              // a hole, with what came out of it heaped behind
-    const h = flat(S.pt(.62, 0, 0)); c.beginPath(); c.ellipse(h[0], h[1] + .01, .3 * p.dirt, .13 * p.dirt, 0, 0, TAU); ringed(c, '#a8764a'); c.beginPath(); c.ellipse(h[0], h[1] + .02, .21 * p.dirt, .08 * p.dirt, 0, 0, TAU); c.fillStyle = '#5b3a22'; c.fill();
+    const h = flat(S.at(.62, 0, 0)); c.beginPath(); c.ellipse(h[0], h[1] + .01, .3 * p.dirt, .13 * p.dirt, 0, 0, TAU); ringed(c, '#a8764a'); c.beginPath(); c.ellipse(h[0], h[1] + .02, .21 * p.dirt, .08 * p.dirt, 0, 0, TAU); c.fillStyle = '#5b3a22'; c.fill();
     for (let i = 0; i < 7; i++) {                  // clods flying out behind
       const q = (t * 2 + i / 7) % 1, side = (i % 3 - 1) * .16, v = flat(S.pt(-.3 - (.62 + .12 * (i % 2)) * q, side + side * q, .16 + 1.9 * q * (1 - q) * (.7 + .14 * (i % 3)))), z = (.036 + .012 * (i % 3)) * p.dirt * min(1, (1 - q) * 5);
       oval(c, v[0], v[1], z + .026, z + .026, '#fff'); oval(c, v[0], v[1], z, z, i % 2 ? '#7a4f2e' : '#a8764a');
     }
   }
   if (p.pad > .05) {                               // a cushion that gives under each paw
-    const m = flat(S.pt(.36, 0, .05)), k = p.pad, l = flat(S.pt(.36, .2, 0)), d = Math.sign(l[0] - m[0]) || 1, A = (p.az - .13) * d, x = m[0], y = m[1];
+    const m = flat(S.at(.36, 0, .05)), k = p.pad, l = flat(S.at(.36, .2, 0)), d = Math.sign(l[0] - m[0]) || 1, A = (p.az - .13) * d, x = m[0], y = m[1];
     c.beginPath(); c.moveTo(x - .5 * k, y + .02); c.bezierCurveTo(x - .5 * k, y - .17 - A, x - .16, y - .13 + A * .6, x, y - .1); c.bezierCurveTo(x + .16, y - .13 - A * .6, x + .5 * k, y - .17 + A, x + .5 * k, y + .02);
     c.bezierCurveTo(x + .5 * k, y + .2, x - .5 * k, y + .2, x - .5 * k, y + .02); c.closePath(); ringed(c, '#ff8fa3');
     c.beginPath(); c.moveTo(x - .43 * k, y + .05); c.quadraticCurveTo(x, y + .17, x + .43 * k, y + .05); c.strokeStyle = '#e0657e'; c.lineWidth = .018; c.stroke();
   }
+  for (const k in BEHIND) if (p[k] > .05) BEHIND[k](c, p, S, t, ink, p[k]);
 }
 const carrotShape = (c, len, w) => { c.beginPath(); c.moveTo(-w, 0); c.bezierCurveTo(-w, len * .5, -w * .45, len, 0, len); c.bezierCurveTo(w * .45, len, w, len * .5, w, 0); c.bezierCurveTo(w, -w * .8, -w, -w * .8, -w, 0); c.closePath(); };
 const greens = (c, k, sway = 0) => { c.beginPath(); for (const [a, l] of [[-.62, .17], [0, .23], [.62, .17]]) { const x = sin(a + sway) * l * k, y = -cos(a + sway) * l * k; c.moveTo(0, 0); c.quadraticCurveTo(x * .3 - y * .25, y * .5, x, y); c.quadraticCurveTo(x * .7 + y * .25, y * .5, 0, 0); } c.closePath(); ringed(c, '#3fae5a', .09); };
 function propsFront(c, p, S, t, ink) {
   if (p.ball > .05) {
-    const h = 1 - (2 * t - 1) ** 2, q = flat(S.pt(.6, 0, .11 + .72 * h)), g = flat(S.pt(.6, 0, 0)), R = .115 * p.ball, sq = h < .06 ? .82 : 1;
+    const h = 1 - (2 * t - 1) ** 2, q = flat(S.at(.6, 0, .11 + .72 * h)), g = flat(S.at(.6, 0, 0)), R = .115 * p.ball, sq = h < .06 ? .82 : 1;
     c.globalAlpha = .35 * (1 - h * .7); oval(c, g[0], g[1] + .02, R * (1.1 - .4 * h), R * .4, ink.ink); c.globalAlpha = 1;
     c.save(); c.translate(q[0], q[1]); c.scale(1 / sq, sq); c.beginPath(); c.arc(0, 0, R, 0, TAU); ringed(c, '#d3e640'); c.clip(); c.rotate(t * TAU); c.strokeStyle = '#fff'; c.lineWidth = .022; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * R * 1.25, 0, R * .85, 0, TAU); c.stroke(); } c.restore();
   }
   if (p.bone > .05) {
-    const a = flat(S.pt(.56, .24, .09)), b = flat(S.pt(.56, -.24, .09)), k = p.bone, tip = .03 * sin(t * TAU); a[1] += tip; b[1] -= tip;
+    const a = flat(S.at(.56, .24, .09)), b = flat(S.at(.56, -.24, .09)), k = p.bone, tip = .03 * sin(t * TAU); a[1] += tip; b[1] -= tip;
     const dx = (b[0] - a[0]) || .01, dy = b[1] - a[1], l = hypot(dx, dy), nx = -dy / l * .05, ny = dx / l * .05, ends = [a, b].flatMap(v => [[v[0] + nx, v[1] + ny], [v[0] - nx, v[1] - ny]]);
     const draw = (w, col) => { c.strokeStyle = c.fillStyle = col; c.lineCap = 'round'; c.lineWidth = .085 * k + w; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); for (const v of ends) { c.beginPath(); c.arc(v[0], v[1], .062 * k + w / 2, 0, TAU); c.fill(); } };
     draw(.15, '#fff'); draw(.03, '#d9c7a4'); draw(0, '#f6ebd3');
   }
   if (p.fly > .05) {
-    const [y, z] = FLY(t), v = flat(S.pt(.34, y, z)), flap = .35 + .65 * abs(sin(t * TAU * 12)), k = p.fly;
+    const [y, z] = FLY(t), v = flat(S.at(.34, y, z)), flap = .35 + .65 * abs(sin(t * TAU * 12)), k = p.fly;
     c.save(); c.translate(v[0], v[1]); c.rotate(.25 * sin(t * TAU * 2)); c.scale(k, k); c.beginPath(); for (const s of [1, -1]) { c.moveTo(0, 0); c.ellipse(s * .085 * flap, -.05, .085 * flap, .075, s * -.5, 0, TAU); c.moveTo(0, 0); c.ellipse(s * .06 * flap, .055, .058 * flap, .052, s * .5, 0, TAU); } ringed(c, '#ff8a2b', .085);
     for (const s of [1, -1]) oval(c, s * .09 * flap, -.055, .03 * flap, .028, '#ffd447'); c.beginPath(); c.moveTo(0, -.07); c.lineTo(0, .075); c.strokeStyle = '#25101b'; c.lineWidth = .026; c.lineCap = 'round'; c.stroke(); c.restore();
   }
@@ -429,14 +605,14 @@ function propsFront(c, p, S, t, ink) {
     for (let i = 0; i < 3; i++) { const q = (t * 7 + i / 3) % 1; c.globalAlpha = 1 - q; oval(c, m[0] + (i - 1) * .1 * (1 + q), m[1] + .04 + .3 * q * q, .016, .016, '#ff8a2b'); c.globalAlpha = 1; }
   }
   if (p.plant > .05) {
-    const g = GROW(t), m = flat(S.pt(.66, 0, 0)), k = p.plant, y = m[1] - .05 - .36 * g.up;
+    const g = GROW(t), m = flat(S.at(.66, 0, 0)), k = p.plant, y = m[1] - .05 - .36 * g.up;
     if (g.up > .02) { c.save(); c.translate(m[0], y); carrotShape(c, .3, .08); ringed(c, '#ff8a2b'); c.beginPath(); c.moveTo(-.06, .08); c.lineTo(-.015, .09); c.moveTo(.055, .15); c.lineTo(.015, .16); c.strokeStyle = '#d9661a'; c.lineWidth = .014; c.stroke(); c.restore(); }
     if (g.leaf > .02) { c.save(); c.translate(m[0], y - .03); greens(c, (.25 + .95 * g.leaf) * k, .12 * sin(t * TAU * 3)); c.restore(); }
     c.beginPath(); c.moveTo(m[0] - .24 * k, m[1] + .05); c.bezierCurveTo(m[0] - .18 * k, m[1] - .13 * k, m[0] + .18 * k, m[1] - .13 * k, m[0] + .24 * k, m[1] + .05); c.bezierCurveTo(m[0] + .12, m[1] + .1, m[0] - .12, m[1] + .1, m[0] - .24 * k, m[1] + .05); c.closePath(); ringed(c, '#8a5a36');
     if (g.up > .5) for (let i = 0; i < 3; i++) star(c, m[0] + (i - 1) * .24, y - .24 - .07 * (i % 2), .045 * g.up, t * 9 + i, '#ffc93c');
   }
   if (p.egg > .05) {
-    const m = flat(S.pt(.62, 0, 0)), k = p.egg * (t < .04 ? t / .04 : t > .96 ? (1 - t) / .04 : 1), x = m[0], y = m[1] - .2 * k, done = clamp(t / .8, 0, 1) * 4;
+    const m = flat(S.at(.62, 0, 0)), k = p.egg * (t < .04 ? t / .04 : t > .96 ? (1 - t) / .04 : 1), x = m[0], y = m[1] - .2 * k, done = clamp(t / .8, 0, 1) * 4;
     if (k > .05) { c.save(); c.translate(x, y); c.scale(k, k); c.beginPath(); c.moveTo(0, -.27); c.bezierCurveTo(.13, -.27, .2, -.06, .2, .05); c.bezierCurveTo(.2, .17, .11, .23, 0, .23); c.bezierCurveTo(-.11, .23, -.2, .17, -.2, .05); c.bezierCurveTo(-.2, -.06, -.13, -.27, 0, -.27); c.closePath(); ringed(c, '#ffe9c9'); c.clip();
       [['#ff8fa3', -.13], ['#3350e8', -.03], ['#ffc93c', .07], ['#3fae5a', .16]].forEach(([col, v], i) => { const q = clamp(done - i, 0, 1); if (!q) return; c.beginPath(); for (let j = 0; j <= 16 * q; j++) { const X = -.22 + .0275 * j, Y = v + (j % 4 < 2 ? 0 : .025) * (i % 2 ? 1 : 0) + .02 * cos(X * 7); j ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.strokeStyle = col; c.lineWidth = .056; c.lineCap = c.lineJoin = 'round'; c.stroke(); }); c.restore(); }
     if (t < .8) { const l = S.legs[0], a = flat(l.toe), i = min(3, floor(done)), X = x + (-.2 + .4 * (done - i)) * .8, Y = y + [-.13, -.03, .07, .16][i]; c.beginPath(); c.moveTo(a[0], a[1] - .02); c.lineTo(X, Y); c.lineCap = 'round'; c.strokeStyle = '#fff'; c.lineWidth = .085; c.stroke(); c.strokeStyle = '#b9854f'; c.lineWidth = .034; c.stroke(); oval(c, X, Y, .034, .034, ['#ff8fa3', '#3350e8', '#ffc93c', '#3fae5a'][i]); }
@@ -448,26 +624,27 @@ function propsFront(c, p, S, t, ink) {
     paw(0, .42, .062); for (const [y, k] of [[-.085, .56], [-.032, .67], [.032, .67], [.085, .56]]) paw(y, k, .029);
   }
   if (p.desk > .5) for (let i = 0; i < 3; i++) {   // lines of work floating up from the screen
-    const q = (t * 1.5 + i / 3) % 1, m = flat(S.pt(.8, 0, .56 + .42 * q)), w = [.17, .11, .14][i]; c.globalAlpha = sin(PI * q) * p.desk;
+    const q = (t * 1.5 + i / 3) % 1, m = flat(S.at(.8, 0, .56 + .42 * q)), w = [.17, .11, .14][i]; c.globalAlpha = sin(PI * q) * p.desk;
     c.beginPath(); c.moveTo(m[0] - w / 2, m[1]); c.lineTo(m[0] + w / 2, m[1]); c.lineCap = 'round'; c.strokeStyle = '#fff'; c.lineWidth = .085; c.stroke(); c.strokeStyle = ink.accent; c.lineWidth = .036; c.stroke(); c.globalAlpha = 1;
   }
   if (p.yarn > .05) {
-    const a = t * TAU, y = .31 * cos(a), R = .135 * p.yarn, q = flat(S.pt(.5, y, .12)), o = flat(S.pt(.5, 0, .12)), sx = q[0] - o[0], turn = sx / .135, e = flat(S.pt(.62, -.52, 0));
+    const a = t * TAU, y = .31 * cos(a), R = .135 * p.yarn, q = flat(S.at(.5, y, .12)), o = flat(S.at(.5, 0, .12)), sx = q[0] - o[0], turn = sx / .135, e = flat(S.at(.62, -.52, 0));
     c.beginPath(); c.moveTo(q[0], q[1] + R * .8); c.bezierCurveTo(q[0] + (e[0] - q[0]) * .35, q[1] + R * 1.9, e[0] - .1, e[1] - .12 + .03 * sin(a), e[0], e[1]); c.lineCap = 'round'; c.strokeStyle = '#fff'; c.lineWidth = .085; c.stroke(); c.strokeStyle = ink.accent; c.lineWidth = .03; c.stroke();
     c.beginPath(); c.arc(q[0], q[1], R, 0, TAU); ringed(c, ink.accent); c.save(); c.clip(); c.translate(q[0], q[1]); c.rotate(turn); c.strokeStyle = '#9fb0ff'; c.lineWidth = .016;
     for (const k of [-.09, -.045, 0, .045, .09]) { c.beginPath(); c.ellipse(k, 0, .05, R * 1.1, .5, 0, TAU); c.stroke(); } c.restore();
   }
   if (p.bowl > .05) {
-    const m = flat(S.pt(.66, 0, 0)), R = .235 * p.bowl, x = m[0], y = m[1] - R * .86, a = t * TAU * 2, lip = R * .62, fx = x + R * .52 * cos(a), fy = y + R * .2 + R * .16 * sin(a), back = sin(a) < 0, dir = -sin(a);
+    const m = flat(S.at(.66, 0, 0)), R = .235 * p.bowl, x = m[0], y = m[1] - R * .86, a = t * TAU * 2, lip = R * .62, fx = x + R * .52 * cos(a), fy = y + R * .2 + R * .16 * sin(a), back = sin(a) < 0, dir = -sin(a);
     c.beginPath(); c.arc(x, y, R, -PI / 2 + .72, -PI / 2 - .72 + TAU); c.closePath(); ringed(c, '#dff1fb');
     c.save(); c.beginPath(); c.arc(x, y, R, 0, TAU); c.clip(); c.fillStyle = '#8fd0f2'; c.fillRect(x - R, y - R * .38, R * 2, R * 2); c.fillStyle = '#f0d9a8'; c.beginPath(); c.ellipse(x, y + R, R * .9, R * .3, 0, 0, TAU); c.fill();
     const s = back ? .8 : 1; c.save(); c.translate(fx, fy); c.scale((dir >= 0 ? 1 : -1) * s * (.55 + .45 * abs(dir)), s); c.fillStyle = '#ff8a2b'; c.beginPath(); c.ellipse(0, 0, .07, .046, 0, 0, TAU); c.fill(); c.beginPath(); c.moveTo(-.05, 0); c.lineTo(-.115, -.045); c.lineTo(-.115, .045); c.closePath(); c.fill(); oval(c, .035, -.01, .011, .011, '#25101b'); c.restore();
     for (const k of [0, .5]) { const q = (t * 2 + k) % 1; c.globalAlpha = .9 * (1 - q); oval(c, fx + .02 * sin(q * 12), fy - .06 - .16 * q, .014, .014, '#fff'); c.globalAlpha = 1; } c.restore();
     c.beginPath(); c.ellipse(x, y - R * .76, lip, R * .13, 0, 0, TAU); c.strokeStyle = '#fff'; c.lineWidth = .036; c.stroke(); c.beginPath(); c.arc(x, y, R * .76, PI * 1.02, PI * 1.3); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = .03; c.lineCap = 'round'; c.stroke();
   }
+  for (const k in FRONT) if (p[k] > .05) FRONT[k](c, p, S, t, ink, p[k]);
 }
 function effects(c, p, S, coat, t, ink) {
-  const [x, y] = flat(S.H), top = y - (coat.kind === 'bunny' ? .86 : .6);
+  const [x, y] = flat(S.H), top = y - (S.B.top > 1.6 ? .86 : S.B.ear ? .6 : .42);
   if (p.zzz > .05) for (let i = 0; i < 3; i++) {
     const q = (t + i / 3) % 1, s = .07 + .07 * q, zx = x + .2 + .22 * q + .03 * sin(q * 9), zy = y - .42 - .5 * q;
     c.globalAlpha = p.zzz * sin(PI * q); c.beginPath(); c.moveTo(zx, zy); c.lineTo(zx + s, zy); c.lineTo(zx, zy + s); c.lineTo(zx + s, zy + s);
@@ -481,7 +658,7 @@ function effects(c, p, S, coat, t, ink) {
   if (p.buzz > .05) for (const s of [1, -1]) for (const r of [.0, .09]) { const j = .012 * sin(t * 300 + r * 40), m = flat(lerp3(S.hip, S.chest, .5)); c.beginPath(); c.arc(m[0] + s * (.3 + r + j), m[1] + .04, .34, s > 0 ? -.35 : PI - .35, s > 0 ? .35 : PI + .35); c.globalAlpha = p.buzz * (r ? .45 : .8); c.strokeStyle = ink.ink; c.lineWidth = .02; c.lineCap = 'round'; c.stroke(); c.globalAlpha = 1; }
   if (p.spin > .05) for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + t * TAU * 2, q = i / 8; oval(c, x + .17 * cos(a), top - .24 + .17 * sin(a), .05 + .014 * q, .05 + .014 * q, '#fff'); } if (p.spin > .05) for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + t * TAU * 2, q = i / 8; oval(c, x + .17 * cos(a), top - .24 + .17 * sin(a), .02 + .024 * q, .02 + .024 * q, ink.accent); }
   if (p.say > .05) {
-    const s = p.say, w = WORD[coat.kind], left = S.F[0] < 0;
+    const s = p.say, w = S.B.word, left = S.F[0] < 0;
     c.save(); c.translate(x + (left ? -.3 : .3), top - .1); c.scale(s, s); c.font = '800 .22px Gabarito, "Trebuchet MS", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     const m = c.measureText(w).width / 2 + .12;
     c.beginPath(); c.roundRect(-m, -.17, m * 2, .34, .17); c.moveTo(left ? .1 : -.1, .14); c.lineTo(left ? .2 : -.2, .3); c.lineTo(left ? .24 : -.24, .1); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.fillStyle = '#25101b'; c.fillText(w, 0, .012); c.restore();
@@ -493,37 +670,43 @@ const covers = (l, v) => [[l.top, l.knee], [l.knee, l.ankle], [l.ankle, l.toe]].
 
 // x, y: the spot on the ground in canvas pixels. u: pixels per rig unit. yaw: 0 faces right, 90 faces you.
 function drawAnimal(c, p, o) {
-  const coat = COATS[o.coat], S = skeleton(p, o.yaw, coat), groups = o.head ? [headGroup(S, coat)] : bodyGroups(p, S, coat);
+  const coat = COATS[o.coat], S = skeleton(p, o.yaw, coat), groups = o.head ? headGroups(p, S, coat) : bodyGroups(p, S, coat);
   const prims = groups.flatMap(g => g.prims), rim = max(.058, 2 / o.u), g = makeGrid(prims, clamp(3.4 / o.u, .017, .045), rim + .06);
   c.save(); c.translate(o.x, o.y); c.scale(o.u, o.u);
   if (o.head) { const h = flat(S.H); c.translate(-h[0], -h[1]); }
   else if (o.ink) {
     c.beginPath();
-    for (const { a3, b3, ra, rb } of prims) { const n = max(1, ceil(hypot(b3[0] - a3[0], b3[1] - a3[1]) / .09)); for (let i = 0; i <= n; i++) { const v = lerp3(a3, b3, i / n), r = (ra + (rb - ra) * i / n) * .95, x = v[0] + v[2] * .3, y = (v[1] - v[2] * .12) * CY + .02; c.moveTo(x + r, y); c.ellipse(x, y, r, r * .5, 0, 0, TAU); } }
+    for (const { a3, b3, ra, rb } of prims) { const n = max(1, ceil(hypot(b3[0] - a3[0], b3[1] - a3[1]) / clamp(min(ra, rb) * .7, .02, .09))); for (let i = 0; i <= n; i++) { const v = lerp3(a3, b3, i / n), r = (ra + (rb - ra) * i / n) * .95, x = v[0] + v[2] * .3, y = (v[1] - v[2] * .12) * CY + .02; c.moveTo(x + r, y); c.ellipse(x, y, r, r * .5, 0, 0, TAU); } }
     c.fillStyle = o.ink.shadow; c.fill();
   }
   if (o.ink && !o.head) propsBehind(c, p, S, o.t || 0, o.ink);
   field(full, g, prims);
   c.fillStyle = '#fff'; c.fill(toPath(trace(full, g, rim)));
-  c.fillStyle = coat.base; c.fill(toPath(trace(full, g, 0)));
+  const whole = toPath(trace(full, g, 0)); c.fillStyle = coat.base; c.fill(whole);
   const depth = (x, y) => { const i = clamp(floor((x - g.x0) / g.c + .5), 0, g.w - 1), j = clamp(floor((y - g.y0) / g.c + .5), 0, g.h - 1); return full[j * g.w + i]; };
   for (const q of groups.sort((a, b) => a.at - b.at)) {
+    if (q.id === 'neck') { c.save(); c.clip(whole); neckwear(c, S, coat); c.restore(); continue; }
     field(part, g, q.prims);
     const loops = trace(part, g, 0), path = toPath(loops);
-    c.fillStyle = coat.base; c.fill(path);
+    c.fillStyle = q.fill || coat.base; c.fill(path);
     c.save(); c.clip(path);
     if (q.id === 'head') headMarks(c, S, coat);
     if (q.id === 'leg' && coat.points) { const l = q.leg, m = lerp3(l.knee, l.ankle, .75); blob(c, flat(m), flat(l.ankle), .11, .12, coat.points); blob(c, flat(l.ankle), flat(l.toe), .12, .12, coat.points); }
-    if (q.id === 'torso' && coat.chest) {
-      const n = unit(add(S.fore, S.up, .15)), look = facing(n);
-      if (look > -.05) { const m = flat(add(lerp3(S.chest, S.H, .16), n, .13)), z = flat(add(lerp3(S.chest, S.H, .62), n, .1)), h = flat(S.H), k = clamp(look * 1.6 + .25, 0, 1) * clamp((hypot(m[0] - h[0], m[1] - h[1]) - .23) / .07, 0, 1); if (k) blob(c, m, z, .12 * k, .115 * k, coat.chest); }
-    }
+    if (q.id === 'torso') bodyMarks(c, S, coat);
+    if (q.id === 'leg' && coat.pants && !q.front) pants(c, S, coat);
     if (q.id === 'leg' && coat.socks && !groups.some(o => o.leg && o.at > q.at && covers(o.leg, flat(q.leg.ankle)))) { const l = q.leg, m = lerp3(l.knee, l.ankle, .9); blob(c, flat(m), flat(l.ankle), .085, .105, coat.socks); blob(c, flat(l.ankle), flat(l.toe), .12, .12, coat.socks); }
     if (q.id === 'tail') {
-      if (coat.tip) q.prims.slice(-(coat.kind === 'cat' ? 3 : 1)).forEach(b => blob(c, b.a, b.b, b.ra + .02, b.rb + .02, coat.tip));
-      if (coat.points) q.prims.slice(1).forEach(b => blob(c, b.a, b.b, b.ra + .02, b.rb + .02, coat.points));
-      if (coat.stripe) for (const i of [5, 8, 11]) { const b = q.prims[i]; if (!b || coat.tip && i > q.prims.length - 5) continue; const dx = b.b[0] - b.a[0], dy = b.b[1] - b.a[1], l = hypot(dx, dy) || 1; c.beginPath(); c.moveTo(b.a[0] - dy / l * .1, b.a[1] + dx / l * .1); c.lineTo(b.a[0] + dy / l * .1, b.a[1] - dx / l * .1); c.strokeStyle = coat.stripe; c.lineWidth = .04; c.stroke(); }
+      const n = q.links.length, across = (b, w, col) => { const dx = b.b[0] - b.a[0], dy = b.b[1] - b.a[1], l = hypot(dx, dy) || 1, k = b.ra + .04; c.beginPath(); c.moveTo(b.a[0] - dy / l * k, b.a[1] + dx / l * k); c.lineTo(b.a[0] + dy / l * k, b.a[1] - dx / l * k); c.strokeStyle = col; c.lineCap = 'butt'; c.lineWidth = w; c.stroke(); };
+      if (coat.tip) q.links.slice(-(n > 7 ? 3 : 1)).forEach(b => blob(c, b.a, b.b, b.ra + .02, b.rb + .02, coat.tip));
+      if (coat.points) q.links.slice(1).forEach(b => blob(c, b.a, b.b, b.ra + .02, b.rb + .02, coat.points));
+      if (coat.stripe && !coat.backstripe) for (const i of [5, 8, 11]) if (q.links[i] && !(coat.tip && i > n - 5)) across(q.links[i], .04, coat.stripe);
+      if (coat.bands) for (let i = 3; i < n; i += 2) across(q.links[i], S.B.jaws ? .05 : .066, coat.bands);
+      if (coat.spots && S.B.family === 'dog') for (const i of [2, 5, 7]) if (q.links[i]) oval(c, q.links[i].a[0], q.links[i].a[1], .026, .026, coat.spots);
     }
+    if (q.id === 'leg' && coat.spots && S.B.family === 'dog') { const v = flat(lerp3(q.leg.knee, q.leg.ankle, .45)); oval(c, v[0] + .02, v[1], .032, .032, coat.spots); }
+    if (q.id === 'leg' && coat.jumper && q.front) blob(c, flat(q.leg.top), flat(lerp3(q.leg.top, q.leg.knee, .6)), .13, .1, coat.jumper);
+    if (q.id === 'wing' && coat.wingbars) for (const k of [.35, .62]) { const [a, b] = [q.prims[1].a, q.prims[1].b], x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k, l = hypot(b[0] - a[0], b[1] - a[1]) || 1; c.beginPath(); c.moveTo(x - (b[1] - a[1]) / l * .16, y + (b[0] - a[0]) / l * .16); c.lineTo(x + (b[1] - a[1]) / l * .16, y - (b[0] - a[0]) / l * .16); c.lineWidth = .036; c.strokeStyle = 'rgba(255,255,255,.85)'; c.stroke(); }
+    if (q.spikes && coat.ridges) for (const b of q.spikes) blob(c, b.a, b.b, b.ra, b.rb + .01, coat.ridges);
     c.restore();
     c.beginPath();
     if (q.anchor) for (const l of loops) {      // a faint line where a leg or the tail crosses the body, nothing else
@@ -534,7 +717,7 @@ function drawAnimal(c, p, o) {
         if ((!ok[j] || i === n) && run.length) { if (run.length * g.c > .13) run.forEach((v, r) => r ? c.lineTo(v[0], v[1]) : c.moveTo(v[0], v[1])); run = []; }
       }
     }
-    c.strokeStyle = coat.line; c.lineWidth = .014; c.lineCap = c.lineJoin = 'round'; c.stroke();
+    c.strokeStyle = q.fill ? 'rgba(20,16,28,.28)' : coat.line; c.lineWidth = .014; c.lineCap = c.lineJoin = 'round'; c.stroke();
     if (q.id === 'head') face(c, p, S, coat);
   }
   if (o.bones) bones(c, S);

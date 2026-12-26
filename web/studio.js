@@ -4,14 +4,18 @@ const $ = id => document.getElementById(id), INK = { ink: '#0f0d13', accent: '#3
 const FUR = [['Black', '#17151c'], ['Charcoal', '#4a4b54'], ['Grey', '#8a8f9b'], ['Silver', '#b9bec8'], ['White', '#f3f1ed'], ['Cream', '#ecd9ba'], ['Ginger', '#ee8b36'], ['Cinnamon', '#a9683c'], ['Brown', '#5f4232']];
 const EYE = [['Green', '#7ddc5c'], ['Lime', '#c4f26b'], ['Gold', '#ffd447'], ['Amber', '#f59a23'], ['Blue', '#57b4ff'], ['Ice blue', '#b5e6f7'], ['Brown', '#2b1a12']];
 const MARK = [['White', '#f1eeea'], ['Cream', '#f0d9b5'], ['Ginger', '#ee8b36'], ['Grey', '#8a8f9b'], ['Black', '#1d1a22']];
-const KINDS = [['cat', 'Cat'], ['pup', 'Puppy'], ['bunny', 'Bunny']];
-const MARKS = [['socks', 'Socks'], ['chin', 'Chin'], ['chest', 'Chest'], ['tip', 'Tail tip'], ['stripes', 'Stripes'], ['points', 'Siamese points']];
+const SKIN = [['Green', '#6fae54'], ['Dark green', '#3f7a3a'], ['Mint', '#8fd9b0'], ['Yellow', '#f0c04e'], ['Orange', '#ee8b36'], ['Blue', '#5aa9d6'], ['Pink', '#f2a3b5'], ['Grey', '#8a8f9b'], ['White', '#f3f1ed']];
+const FEATHER = [['Blue', '#57b4ff'], ['Yellow', '#ffd95a'], ['Red', '#e5534b'], ['Green', '#6cc26a'], ['Orange', '#f59a3c'], ['Pink', '#f7a8bd'], ['Brown', '#8a5b3c'], ['Black', '#22202a'], ['White', '#f3f1ed']];
+const EXTRA = [['Red', '#e5484d'], ['Yellow', '#ffd447'], ['Green', '#3f7a3a'], ['Blue', '#3350e8'], ['Sky blue', '#2f7fd6'], ['Purple', '#7a5bd0'], ['Pink', '#f07fa0'], ['Black', '#1d1a22'], ['White', '#f1eeea']];
+const MARKS = { socks: 'Socks', chin: 'Chin', chest: 'Chest', tip: 'Tail tip', stripes: 'Stripes', points: 'Siamese points', mask: 'Black mask', wrinkles: 'Wrinkles', tongue: 'Tongue out', bowtie: 'Bow tie', facemask: 'Face mask', brows: 'Eyebrows', odd: 'Odd eyes', blaze: 'White muzzle', pants: 'Fluffy pants', bandana: 'Bandana', spots: 'Spots', lots: 'Extra spots', patch: 'Eye patch', collar: 'Collar', tan: 'Tan points', jumper: 'Jumper', hat: 'Bobble hat', belly: 'Pale belly', backstripe: 'Back stripe', cheeks: 'Full cheeks', blush: 'Rosy cheeks', crest: 'Crest', wingbars: 'Wing bars', cheekdots: 'Cheek spots', teeth: 'Toothy grin', ridges: 'Spikes', bands: 'Tail bands', shades: 'Sunglasses', fat: 'Chubby tail', smile: 'Smile' };
+// The marks that are drawn in the marking colour.
+const COLOURED = ['socks', 'chin', 'chest', 'tip', 'facemask', 'brows', 'blaze', 'pants', 'spots', 'lots', 'patch', 'tan', 'belly', 'bands'];
 const POSES = [['sit', 'Sit'], ['walk', 'Walk'], ['sleep', 'Sleep'], ['roll', 'Roll over']];
 
 let looks = [], coat = 'smoke', undo = null, due = 0;
 const look = id => looks.find(l => l.id === id) || { id, ...LOOKS[id] }, mine = id => !LOOKS[id], changed = id => !mine(id) && looks.some(l => l.id === id);
 
-function save() { useLooks(looks); if (!due) due = requestAnimationFrame(() => { due = 0; globalThis.webkit?.messageHandlers?.studio?.postMessage({ looks, coat }); }); }
+function save() { useLooks(looks); due ||= setTimeout(() => { due = 0; globalThis.webkit?.messageHandlers?.studio?.postMessage({ looks, coat }); }, 20); }
 function edit(patch) {
   const o = { ...look(coat), ...patch }, i = looks.findIndex(l => l.id === coat);
   looks = i < 0 ? [...looks, o] : looks.map((l, j) => j === i ? o : l);
@@ -22,12 +26,27 @@ function choose(id) { coat = id; undo = null; save(); paint(); }
 /* ---------- controls ---------- */
 const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
 function swatches(key, list) {
+  if ($(key).dataset.list === list[0] + list.length) return;
+  $(key).dataset.list = list[0] + list.length; $(key).replaceChildren();
   for (const [n, c] of list) { const s = el(`<label class="sw" style="--c:${c}" title="${n}"><input type="radio" name="${key}" value="${c}" aria-label="${n}"><i></i></label>`); s.firstChild.onchange = () => edit({ [key]: c }); $(key).append(s); }
   const own = el(`<label class="sw own" title="Any colour"><input type="color" aria-label="Any colour"><i></i></label>`); own.firstChild.oninput = e => edit({ [key]: e.target.value }); $(key).append(own);
 }
-swatches('fur', FUR); swatches('eye', EYE); swatches('mark', MARK);
-for (const [k, n] of KINDS) { const s = el(`<label class="pill"><input type="radio" name="kind" value="${k}"><span>${n}</span></label>`); s.firstChild.onchange = () => edit({ kind: k }); $('kind').append(s); }
-for (const [k, n] of MARKS) { const s = el(`<label class="pill"><input type="checkbox" value="${k}"><span>${n}</span></label>`); s.firstChild.onchange = e => edit({ [k]: e.target.checked ? 1 : 0 }); $('marks').append(s); }
+// Another animal: it starts with the marks it is known for, and with its own colours when fur, feathers and skin would not suit each other.
+const coated = k => ({ bird: 'Feathers', gator: 'Skin', gecko: 'Skin' })[k] || 'Fur', typical = k => Object.values(LOOKS).find(l => l.kind === k);
+const kept = {};                                          // the colours it had as each animal, so going back brings them back
+function become(kind) {
+  const o = look(coat), from = typical(o.kind), to = typical(kind), plain = v => (v || '').toLowerCase(), patch = { kind };
+  if (coated(kind) !== coated(o.kind) || plain(o.fur) === from.fur) { patch.fur = to.fur; patch.eye = to.eye; }
+  if (KINDS[kind].mark !== KINDS[o.kind].mark) patch.mark = KINDS[kind].mark || '#f1eeea';
+  if (KINDS[kind].extra) patch.extra = KINDS[kind].extra[1];
+  kept[coat + o.kind] = { fur: o.fur, eye: o.eye, mark: o.mark || KINDS[o.kind].mark || '#f1eeea', ...(o.extra && { extra: o.extra }) }; Object.assign(patch, kept[coat + kind]);
+  for (const k of KINDS[kind].on || []) if (o[k] === undefined) patch[k] = 1;
+  edit(patch);
+}
+swatches('eye', EYE); swatches('extra', EXTRA);
+for (const k in KINDS) $('kind').append(new Option(KINDS[k].name, k));
+$('kind').onchange = e => become(e.target.value);
+for (const [k, n] of Object.entries(MARKS)) { const s = el(`<label class="pill"><input type="checkbox" value="${k}"><span>${n}</span></label>`); s.firstChild.onchange = e => edit({ [k]: e.target.checked ? 1 : 0 }); $('marks').append(s); }
 for (const [k, n] of POSES) { const b = el(`<button type="button" value="${k}">${n}</button>`); b.onclick = () => { act.clip = k; act.t = 0; act.wait = 0; poses(); }; $('poses').append(b); }
 const poses = () => { for (const b of $('poses').children) b.setAttribute('aria-pressed', b.value === act.clip); };
 $('name').oninput = e => edit({ name: e.target.value });
@@ -51,20 +70,23 @@ function paint() {
     if (on && b.getAttribute('aria-pressed') !== 'true') b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     b.setAttribute('aria-pressed', on); b.lastChild.textContent = n; b.title = n;
     if (b.dataset.key !== key) {
-      b.dataset.key = key; const c = b.firstChild.getContext('2d'), k = COATS[b.value].kind; c.setTransform(3, 0, 0, 3, 0, 0); c.clearRect(0, 0, 44, 44);
-      drawAnimal(c, pose(), { coat: b.value, head: 1, x: 22, y: k === 'bunny' ? 33 : k === 'pup' ? 25 : 27, u: k === 'bunny' ? 27 : 36, yaw: 90, ink: INK });
+      b.dataset.key = key; const c = b.firstChild.getContext('2d'), [y, u] = BODY[COATS[b.value].kind].icon; c.setTransform(3, 0, 0, 3, 0, 0); c.clearRect(0, 0, 44, 44);
+      drawAnimal(c, pose(), { coat: b.value, head: 1, x: 22, y, u, yaw: 90, ink: INK });
     }
   }
   if ($('name') !== document.activeElement || $('name').value !== o.name) $('name').value = o.name;
   $('name').placeholder = 'Give it a name';
-  for (const k of ['fur', 'eye', 'mark']) {
-    const v = (o[k] || '#f1eeea').toLowerCase(); let hit = false;
+  const K = KINDS[o.kind], fur = coated(o.kind), used = K.marks.filter(k => o[k]);
+  swatches('fur', fur === 'Fur' ? FUR : fur === 'Skin' ? SKIN : FEATHER); swatches('mark', K.mark ? [['Usual', K.mark], ...MARK] : MARK); $('furName').textContent = fur; $('marksName').textContent = K.extra ? 'Markings and extras' : 'Markings';
+  for (const [k, usual] of [['fur'], ['eye'], ['mark', K.mark || '#f1eeea'], ['extra', K.extra ? K.extra[1] : '#e5484d']]) {
+    const v = (o[k] || usual).toLowerCase(); let hit = false;
     for (const i of $(k).querySelectorAll('[type=radio]')) hit = (i.checked = i.value === v) || hit;
     const own = $(k).querySelector('.own'); own.classList.toggle('on', !hit); own.style.setProperty('--c', v); own.firstChild.value = v;
   }
-  for (const i of $('kind').querySelectorAll('input')) i.checked = i.value === o.kind;
-  for (const i of $('marks').querySelectorAll('input')) { i.checked = !!o[i.value]; i.parentNode.hidden = i.value === 'points' && o.kind !== 'cat'; }
-  $('markBox').hidden = !(o.socks || o.chin || o.chest || o.tip);
+  $('kind').value = o.kind;
+  for (const i of $('marks').querySelectorAll('input')) { i.checked = !!o[i.value]; i.parentNode.hidden = !K.marks.includes(i.value); }
+  $('markBox').hidden = !used.some(k => COLOURED.includes(k));
+  $('extraBox').hidden = !K.extra || K.extra.length > 2 && !K.extra.slice(2).some(k => o[k]); if (K.extra) $('extraName').textContent = K.extra[0];
   $('reset').hidden = !changed(coat); $('remove').hidden = !mine(coat);
   $('undo').hidden = !undo; $('said').textContent = undo ? undo.said : '';
   act.fresh = true;
@@ -82,7 +104,7 @@ function frame(now) {
   if (!act.fresh && act.size === size && !(act.clip === 'sleep') && KEYS.every(q => abs(was[q] - act.cur[q]) < .0005)) return;
   act.fresh = false; act.size = size;
   if (cv.width !== Math.round(W * k) || cv.height !== Math.round(H * k)) { cv.width = Math.round(W * k); cv.height = Math.round(H * k); }
-  const g = cv.getContext('2d'), u = min(W / 2.3, H / 2.5); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
+  const g = cv.getContext('2d'), u = min(W / 2.3, H / 2.5) * (BODY[COATS[coat].kind].view || 1); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
   drawAnimal(g, act.cur, { coat, x: W / 2, y: H * .5 + u * .72, u, yaw: act.yaw, ink: INK, t: act.t });
 }
 $('view').onpointerdown = e => { act.drag = [e.clientX, act.yaw]; $('view').setPointerCapture(e.pointerId); };

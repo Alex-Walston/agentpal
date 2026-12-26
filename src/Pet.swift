@@ -47,22 +47,20 @@ final class Pet: NSObject, WKNavigationDelegate {
     get { (store.string(forKey: "looks")?.data(using: .utf8)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [[String: Any]] } ?? [] }
     set { store.set(json(newValue), forKey: "looks") }
   }
-  static let stock = [("ink", "Black cat"), ("ginger", "Ginger cat"), ("latte", "Siamese cat"), ("smoke", "Huey"), ("biscuit", "Puppy"), ("clover", "Bunny")]
+  /// Our own animals [id, name, kind], and what each kind can do while an agent works [id, name]. Both come from rig.js and zoo.js.
+  private var stock: [[String]] = [], tasks: [String: [[String]]] = [:]
   var animals: [(String, String)] {
     let mine = looks.compactMap { l in (l["id"] as? String).map { ($0, l["name"] as? String ?? "") } }
-    let all = Pet.stock.map { s in mine.first { $0.0 == s.0 } ?? s } + mine.filter { m in !Pet.stock.contains { $0.0 == m.0 } }
+    let all = stock.map { s in mine.first { $0.0 == s[0] } ?? (s[0], s[1]) } + mine.filter { m in !stock.contains { $0[0] == m.0 } }
     return all.map { ($0.0, $0.1.trimmingCharacters(in: .whitespaces).isEmpty ? "No name" : $0.1) }
   }
   func customized(_ list: [[String: Any]], coat c: String) {
     let new = c != coat; looks = list; store.set(c, forKey: "coat"); setup(["looks": list, "coat": c, "quiet": !new])
   }
   var wait: String { get { store.string(forKey: "wait")! } set { store.set(newValue, forKey: "wait"); setup(["wait": newValue]) } }
-  private static let waits = [("loading", "Dots", ""), ("typing", "Laptop", ""), ("yarn", "Yarn ball", "cat"), ("chase", "Tail chase", "cat pup"), ("knead", "Kneading", "cat"), ("fish", "Fish bowl", "cat"),
-    ("ball", "Tennis ball", "pup"), ("dig", "Digging", "pup"), ("bone", "Bone", "pup"), ("flutter", "Butterfly", "pup"),
-    ("carrot", "Carrot", "bunny"), ("hop", "Hopping", "bunny"), ("plant", "Growing a carrot", "bunny"), ("egg", "Painting an egg", "bunny")]
-  private var kind: String { looks.first { $0["id"] as? String == coat }?["kind"] as? String ?? ["biscuit": "pup", "clover": "bunny"][coat] ?? "cat" }
-  /// What the animal on screen can do while an agent works, as `only` in rig.js has it.
-  var waits: [(String, String)] { let k = kind; return Pet.waits.filter { $0.2.isEmpty || $0.2.split(separator: " ").contains { $0 == k } }.map { ($0.0, $0.1) } }
+  private var kind: String { looks.first { $0["id"] as? String == coat }?["kind"] as? String ?? stock.first { $0[0] == coat }?[2] ?? "cat" }
+  /// What the animal on screen can do while an agent works.
+  var waits: [(String, String)] { (tasks[kind] ?? []).map { ($0[0], $0[1]) } }
   var sizeName: String { get { store.string(forKey: "size")! } set { store.set(newValue, forKey: "size"); setup(["size": newValue]) } }
   var hidden: Bool { get { store.bool(forKey: "hidden") } set { store.set(newValue, forKey: "hidden"); newValue ? panel.orderOut(nil) : panel.orderFrontRegardless(); link?.isPaused = newValue; last = 0; busy = false; watchMouse() } }
   private var home: [Double] {
@@ -75,6 +73,10 @@ final class Pet: NSObject, WKNavigationDelegate {
   func start() { web.loadFileURL(Bundle.main.url(forResource: "pet", withExtension: "html", subdirectory: "web")!, allowingReadAccessTo: Bundle.main.resourceURL!) }
   func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
     ready = true; busy = false; screen = []
+    w.evaluateJavaScript("catalog()") { [weak self] r, _ in
+      guard let c = r as? [String: Any] else { return }
+      self?.stock = c["animals"] as? [[String]] ?? []; self?.tasks = c["waits"] as? [String: [[String]]] ?? [:]
+    }
     js("tick(0,0,0,\(json(bounds(area(for: home)))))")
     setup(["mode": mode, "looks": looks, "coat": coat, "size": sizeName, "wait": wait, "home": home, "quiet": true]); if !held.isEmpty { js(held) }
     if link == nil { link = panel.displayLink(target: self, selector: #selector(frame)); link?.add(to: .main, forMode: .common) }
