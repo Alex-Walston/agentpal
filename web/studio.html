@@ -12,8 +12,8 @@
   button,input{font:inherit;color:inherit}
   :focus-visible{outline:2px solid var(--pick);outline-offset:2px}
 
-  #animals{display:flex;flex-wrap:wrap;gap:4px;padding:10px 14px;max-height:178px;overflow-y:auto;background:var(--panel);border-bottom:1px solid var(--line)}
-  #animals button{flex:none;width:86px;padding:6px 4px 5px;border:0;border-radius:12px;background:none;text-align:center}
+  #animals{display:grid;grid-template-columns:repeat(auto-fill,minmax(73px,1fr));gap:4px 2px;padding:10px 14px;max-height:178px;overflow-y:auto;background:var(--panel);border-bottom:1px solid var(--line)}
+  #animals button{min-width:0;padding:6px 1px 5px;border:0;border-radius:12px;background:none;text-align:center}
   #animals button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
   #animals button[aria-pressed=true]{background:var(--stage);color:#17151c;font-weight:600}
   @media (prefers-color-scheme:dark){#animals button[aria-pressed=true]{color:#fff}}
@@ -21,7 +21,7 @@
   #animals i{border:2px dashed var(--soft);border-radius:50%;position:relative}
   #animals i::before,#animals i::after{content:"";position:absolute;inset:0;margin:auto;width:14px;height:2px;background:var(--soft)}
   #animals i::after{rotate:90deg}
-  #animals span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+  #animals span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px}
 
   main{display:grid;grid-template-columns:minmax(260px,1fr) 392px;min-height:0}
   #stage{position:relative;background:var(--stage);min-width:0;min-height:0}

@@ -21,7 +21,7 @@ final class Pet: NSObject, WKNavigationDelegate {
   private let panel = PetPanel(contentRect: NSRect(origin: .zero, size: Pet.size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
   private let web: WKWebView, hit = HitView(frame: NSRect(origin: .zero, size: Pet.size))
   private var link: CADisplayLink?, ready = false, busy = false, sent = 0.0, last = 0.0, fps = 60.0, pressed = false, screen: [Double] = [], monitors: [Any] = [], scroll = (0.0, 0.0), held = ""
-  var open: (String) -> Void = { _ in }, menu: () -> NSMenu? = { nil }
+  var open: (String) -> Void = { _ in }, changed: () -> Void = {}, menu: () -> NSMenu? = { nil }
 
   override init() {
     let c = WKWebViewConfiguration(); c.preferences.inactiveSchedulingPolicy = .none; c.websiteDataStore = .nonPersistent()
@@ -41,7 +41,7 @@ final class Pet: NSObject, WKNavigationDelegate {
   // MARK: choices
 
   var mode: String { get { store.string(forKey: "mode")! } set { store.set(newValue, forKey: "mode"); setup(["mode": newValue]); watchMouse() } }
-  var coat: String { get { store.string(forKey: "coat")! } set { store.set(newValue, forKey: "coat"); setup(["coat": newValue]) } }
+  var coat: String { get { store.string(forKey: "coat")! } set { store.set(newValue, forKey: "coat"); setup(["coat": newValue]); changed() } }
   /// The animals you made or changed in the customizer: [{ id, name, kind, fur, eye, ... }]
   private(set) var looks: [[String: Any]] {
     get { (store.string(forKey: "looks")?.data(using: .utf8)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [[String: Any]] } ?? [] }
@@ -57,10 +57,11 @@ final class Pet: NSObject, WKNavigationDelegate {
   /// Whether you have found the secret animal. Until then the menu leaves it out.
   private var found: Bool { get { store.bool(forKey: "found") } set { store.set(newValue, forKey: "found"); setup(["found": newValue]) } }
   func customized(_ list: [[String: Any]], coat c: String) {
-    let new = c != coat; looks = list; store.set(c, forKey: "coat"); setup(["looks": list, "coat": c, "quiet": !new])
+    let new = c != coat; looks = list; store.set(c, forKey: "coat"); setup(["looks": list, "coat": c, "quiet": !new]); changed()
   }
   var wait: String { get { store.string(forKey: "wait")! } set { store.set(newValue, forKey: "wait"); setup(["wait": newValue]) } }
-  private var kind: String { looks.first { $0["id"] as? String == coat }?["kind"] as? String ?? stock.first { $0[0] == coat }?[2] ?? "cat" }
+  /// What sort of animal is on screen, and who to tell when that may have changed.
+  var kind: String { looks.first { $0["id"] as? String == coat }?["kind"] as? String ?? stock.first { $0[0] == coat }?[2] ?? "cat" }
   /// What the animal on screen can do while an agent works.
   var waits: [(String, String)] { (tasks[kind] ?? []).map { ($0[0], $0[1]) } }
   var sizeName: String { get { store.string(forKey: "size")! } set { store.set(newValue, forKey: "size"); setup(["size": newValue]) } }
@@ -80,6 +81,7 @@ final class Pet: NSObject, WKNavigationDelegate {
       guard let self else { return }
       self.stock = c["animals"] as? [[String]] ?? []; self.tasks = c["waits"] as? [String: [[String]]] ?? [:]; self.secret = c["secret"] as? [String] ?? []
       if self.secret.contains(self.coat) { self.found = true }
+      self.changed()
     }
     js("tick(0,0,0,\(json(bounds(area(for: home)))))")
     setup(["mode": mode, "looks": looks, "coat": coat, "size": sizeName, "wait": wait, "home": home, "found": found, "quiet": true]); if !held.isEmpty { js(held) }
@@ -120,7 +122,7 @@ final class Pet: NSObject, WKNavigationDelegate {
   private func released(_ r: [Any]?) {
     guard let r, let what = r.first as? String else { return }
     if what == "open", let id = r.last as? String { open(id) }
-    if what == "found", let id = r.last as? String { store.set(id, forKey: "coat"); found = true }
+    if what == "found", let id = r.last as? String { store.set(id, forKey: "coat"); found = true; changed() }
     if what == "home", r.count == 3, let x = r[1] as? Double, let y = r[2] as? Double { store.set([x, y], forKey: "home") }
   }
 

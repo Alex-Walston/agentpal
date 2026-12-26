@@ -38,8 +38,16 @@ const BODY = {
     belly: [.1, .5, .76, 0], eye: { look: 'dot', at: [.155, .178, .045], n: [.68, .72, .12], r: 1, shine: 1 }, mouth: null, out: -.08, icon: [24, 40], top: 1.3, low: .95, hit: [.5, 1.2], word: 'Tweet!' },
   gator: { ...CAT, family: 'gator', z: .18, legs: .42, long: 1.25, neck: .46, reach: 1, wide: 1.55, limb: .88, swell: .3, hip: .205, chest: .19, belly: [-.5, .5, .6, 1], throat: [.185, .175], skull: [.08, .165, .1], jaws: [.1, .54], arm: .16, lump: [.03, .115, .15, .08], ear: null, tail: { n: 12, sl: .085, r: [.155, .13], k: .1, lock: [-10, 10], back: .06, up: -.02 },
     eye: { look: 'slit', at: [.098, .122, .175], n: [.82, .36, .42], r: .66 }, mouth: null, out: .36, icon: [17, 40], top: .92, low: .72, hit: [.75, .85], view: .84, word: 'Chomp!' },
-  gecko: { ...CAT, family: 'gecko', z: .16, legs: .4, long: 1.05, neck: .56, reach: .95, wide: 1.6, limb: .68, swell: .2, toes: 1, hip: .15, chest: .145, belly: [-.5, .5, .6, 1], throat: [.135, .145], skull: [.08, .18, .1], snout: [.1, .22, -.03, .155, .125, .08], lump: [.05, .15, .09, .1], ear: null, tail: { n: 11, sl: .076, r: [.1, .08], k: .06, lock: [-5, 22], back: .08, up: 0 },
+  gecko: { ...CAT, family: 'gecko', z: .16, legs: .4, long: 1.05, neck: .56, reach: .95, wide: 1.6, limb: .68, swell: .2, toes: 1, dots: 1, hip: .15, chest: .145, belly: [-.5, .5, .6, 1], throat: [.135, .145], skull: [.08, .18, .1], snout: [.1, .22, -.03, .155, .125, .08], lump: [.05, .15, .09, .1], ear: null, tail: { n: 11, sl: .076, r: [.1, .08], k: .06, lock: [-5, 22], back: .08, up: 0 },
     eye: { look: 'slit', at: [.118, .205, .12], n: [.66, .72, .22], r: .95 }, mouth: null, out: .08, icon: [22, 38], top: .95, low: .72, hit: [.62, .85], view: .92, word: 'Chirp!' },
+  capybara: { ...CAT, family: 'capybara', z: .27, legs: .5, long: 1, neck: .74, reach: .95, wide: 1.08, limb: .8, swell: .3, hip: .265, chest: .235, throat: [.215, .2], skull: [.06, .205, .12], snout: [.1, .3, -.045, .19, .165, .12], ear: [-.07, .125, .15, -.1, .165, .235, .055, .05, .03, 0, 1, -1], tail: { n: 1, sl: .03, r: [.05, .02], k: .05, back: .24, up: -.06 },
+    eye: { look: 'dot', at: [.16, .178, .075], n: [.72, .66, .16], r: .92, shine: 1 }, mouth: [.46, -.12], nose: [.455, -.005, .066, .036], out: .04, icon: [25, 35], top: 1.24, low: .92, hit: [.56, 1.15], view: .96, word: 'No rush.' },
+  wombat: { ...CAT, family: 'wombat', z: .29, legs: .4, long: .82, neck: .68, reach: .8, wide: 1.18, limb: .92, swell: .4, hip: .3, chest: .27, throat: [.25, .24], skull: [.12, .235, .14], snout: [.12, .25, -.07, .175, .155, .1], ear: [-.03, .215, .13, -.04, .275, .25, .085, .06, .03, 0, 1, -1], tail: { n: 1, sl: .03, r: [.05, .02], k: .05, back: .3, up: -.08 },
+    eye: { ...DOT, at: [.235, .155, .035], r: 1, shine: 1 }, nose: [.4, -.03, .095, .066], mouth: [.38, -.175], out: -.04, icon: [25, 36], top: 1.2, low: .95, hit: [.54, 1.1], word: 'Hrmf!' },
+  frog: { ...CAT, family: 'frog', z: .22, legs: .42, long: .62, neck: .5, reach: .8, wide: 1.4, limb: .74, swell: .3, toes: 1, hip: .225, chest: .2, belly: [-.2, .5, .68, 2], throat: [.2, .2], skull: [.15, .2, .12], lump: [.02, .165, .175, .105], dots: 1, grin: [.07, .165, .285, -.045], ear: null, tail: { n: 1, sl: .01, r: [.06, 0], k: .04, back: .02, up: 0 },
+    eye: { look: 'bar', at: [.1, .185, .2], n: [.86, .46, .2], r: .88 }, mouth: null, nostrils: [.205, .035, .06], out: .02, icon: [25, 36], top: 1.05, low: .82, hit: [.54, .95], view: .94, word: 'Ribbit!' },
+  axolotl: { ...CAT, family: 'axolotl', z: .17, legs: .38, long: 1.12, neck: .54, reach: .9, wide: 1.5, limb: .62, swell: .2, toes: 1, hip: .16, chest: .155, belly: [-.5, .5, .6, 1], throat: [.145, .16], skull: [.15, .195, .12], snout: [.03, .11, -.03, .2, .185, .1], dots: 1, grin: [.12, .165, .22, -.065], ear: null, tail: { n: 9, sl: .08, r: [.115, .085], k: .06, lock: [2, 16], back: .08, up: .02 },
+    eye: { ...DOT, at: [.19, .235, .045], n: [.8, .58, .1], r: .95, shine: 1 }, mouth: [.3, -.12], out: .06, icon: [22, 34], top: .98, low: .74, hit: [.62, .88], view: .92, word: 'Blub!' },
   yippee: { ...CAT, family: 'yippee', z: .25, legs: .6, long: .82, neck: 1.02, reach: .7, wide: .95, limb: .84, swell: .3, hip: .185, chest: .175, throat: [.15, .17], skull: [.13, .37, .1], point: 1, stands: 1, blank: 1, arm: .26, ear: null, tail: { n: 1, sl: .01, r: [.06, 0], k: .04, back: -.06, up: 0 },
     eye: { look: 'big', at: [.335, .19, .055], n: [.93, .36, .04], r: 1.8 }, mouth: [.385, -.12], line: 1, out: .1, over: .62, turn: 34, icon: [23, 27], top: 1.36, low: .95, hit: [.6, 1.3], cheer: 'cheer', word: 'Yippee!' },
 };
@@ -58,6 +66,10 @@ const KINDS = {
   bird:      { name: 'Bird', marks: ['belly', 'crest', 'wingbars', 'cheekdots'], on: ['belly', 'cheekdots'], mark: '#fdf6e3', extra: ['Wing colour', '#2f7fd6'] },
   gator:     { name: 'Alligator', marks: ['belly', 'teeth', 'ridges', 'bands', 'shades'], on: ['belly', 'teeth', 'ridges'], mark: '#e6e2a4', extra: ['Spike colour', '#3f7a3a', 'ridges'] },
   gecko:     { name: 'Gecko', marks: ['spots', 'bands', 'fat', 'smile', 'belly'], on: ['spots', 'bands', 'smile'], mark: '#7b4a26' },
+  capybara:  { name: 'Capybara', marks: ['muzzle', 'orange', 'towel', 'blush', 'socks'], on: ['muzzle'], mark: '#74503a', extra: ['Towel colour', '#57b4ff', 'towel'] },
+  wombat:    { name: 'Wombat', marks: ['muzzle', 'backstripe', 'blush', 'socks', 'helmet'], on: ['muzzle'], mark: '#c3b0a2', extra: ['Helmet colour', '#ffc93c', 'helmet'] },
+  frog:      { name: 'Frog', marks: ['belly', 'smile', 'blush', 'spots', 'crown'], on: ['belly', 'smile', 'blush'], mark: '#eef3b8', extra: ['Crown colour', '#ffc93c', 'crown'] },
+  axolotl:   { name: 'Axolotl', marks: ['smile', 'blush', 'belly', 'spots'], on: ['smile', 'blush'], mark: '#fdeef0', extra: ['Gill colour', '#ee6a8c'] },
   yippee:    { name: 'Yippee', marks: [], fixed: 1, secret: 1 },    // fixed: it comes as it is, so the customizer leaves it out. secret: not in the menu until you find it
 };
 
@@ -70,7 +82,7 @@ const COATS = {
   biscuit:{ name: 'Puppy',       kind: 'pup',   base: '#d49a5f', line: '#a8713c', eye: '#2b1a12', pupil: '#2b1a12', lid: '#2b1a12', ears: '#7d4a28', nose: '#2b1a12' },
   pug: null, husky: null, corgi: null, dalmatian: null, dachshund: null,
   clover: { name: 'Bunny',       kind: 'bunny', base: '#b79a86', line: '#8f7463', eye: '#2a1c18', pupil: '#2a1c18', lid: '#2a1c18' },
-  hamster: null, bird: null, gator: null, gecko: null,
+  hamster: null, bird: null, gator: null, gecko: null, capybara: null, wombat: null, frog: null, axolotl: null,
   yippee: { name: 'Yippee',      kind: 'yippee', base: '#fbf9fb', line: '#17151c', eye: '#17151c', pupil: '#17151c', lid: '#17151c', outline: '#17151c' },   // drawn with a dark line around it
 };
 // A made-to-order coat: pick a fur and eye colour and some markings, and the rest is worked out.
@@ -78,20 +90,21 @@ const COATS = {
 function makeCoat(o) {
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), hex = v => '#' + v.map(x => Math.round(clamp(x, 0, 255)).toString(16).padStart(2, '0')).join('');
   const toward = (h, to, k) => hex(rgb(h).map((v, i) => v + (to[i] - v) * k)), light = h => { const [r, g, b] = rgb(h); return (.3 * r + .59 * g + .11 * b) / 255; };
-  const dark = light(o.fur) < .28, deep = [22, 18, 28], K = KINDS[o.kind], has = k => o[k] && K.marks.includes(k), c = { name: o.name, kind: o.kind, base: o.fur, eye: o.eye };
+  const dark = light(o.fur) < .28, deep = [22, 18, 28], K = KINDS[o.kind], has = k => o[k] && K.marks.includes(k), mark = o.mark || K.mark || '#f1eeea', extra = K.extra && (o.extra || K.extra[1]), c = { name: o.name, kind: o.kind, base: o.fur, eye: o.eye };
   c.line = dark ? toward(o.fur, [255, 255, 255], .22) : toward(o.fur, deep, .3);
   c.pupil = dark ? toward(o.fur, [0, 0, 0], .3) : '#1d1f2a';
   c.lid = dark ? o.eye : '#1d1f2a';
   if (BODY[o.kind].eye.look === 'dot') c.pupil = c.lid = dark ? o.eye : '#2b1a12';
   if (BODY[o.kind].family === 'dog') c.nose = dark ? '#000000' : '#2b1a12';
   if (o.kind === 'hamster') c.nose = '#e58f93';
+  if (o.kind === 'capybara' || o.kind === 'wombat') c.nose = dark ? '#000000' : '#33241f';
+  if (o.kind === 'axolotl') c.gills = extra;
   if (o.kind === 'pup' || o.kind === 'dachshund') c.ears = dark ? toward(o.fur, [255, 255, 255], .14) : toward(o.fur, deep, .38);
   if (has('stripes') || has('backstripe')) c.stripe = dark ? toward(o.fur, [255, 255, 255], .2) : toward(o.fur, deep, .26);
   if (has('points')) c.points = dark ? toward(o.fur, [255, 255, 255], .16) : toward(o.fur, [58, 40, 36], .72);
-  const mark = o.mark || K.mark || '#f1eeea', extra = K.extra && (o.extra || K.extra[1]);
-  for (const k of ['socks', 'chin', 'chest', 'tip', 'facemask', 'brows', 'blaze', 'pants', 'spots', 'lots', 'patch', 'tan', 'belly', 'bands']) if (has(k)) c[k] = mark;
-  for (const k of ['bowtie', 'bandana', 'collar', 'jumper', 'hat', 'ridges']) if (has(k)) c[k] = extra;
-  for (const k of ['wrinkles', 'tongue', 'cheeks', 'blush', 'wingbars', 'cheekdots', 'teeth', 'shades', 'fat', 'smile', 'backstripe', 'crest']) if (has(k)) c[k] = 1;
+  for (const k of ['socks', 'chin', 'chest', 'tip', 'facemask', 'brows', 'blaze', 'pants', 'spots', 'lots', 'patch', 'tan', 'belly', 'bands', 'muzzle']) if (has(k)) c[k] = mark;
+  for (const k of ['bowtie', 'bandana', 'collar', 'jumper', 'hat', 'ridges', 'towel', 'helmet', 'crown']) if (has(k)) c[k] = extra;
+  for (const k of ['wrinkles', 'tongue', 'cheeks', 'blush', 'wingbars', 'cheekdots', 'teeth', 'shades', 'fat', 'smile', 'backstripe', 'crest', 'orange']) if (has(k)) c[k] = 1;
   if (has('mask')) { c.mask = c.ears = dark ? '#0c0b0f' : '#2f272b'; c.nose = '#0b090b'; }
   if (o.kind === 'dalmatian' && has('spots')) c.ears = mark;
   if (has('tan')) c.socks = c.chest = mark;
@@ -116,6 +129,10 @@ const LOOKS = {
   bird:    { name: 'Bird',        kind: 'bird',  fur: '#57b4ff', eye: '#17151c' },
   gator:   { name: 'Alligator',   kind: 'gator', fur: '#6fae54', eye: '#ffd447' },
   gecko:   { name: 'Gecko',       kind: 'gecko', fur: '#f0c04e', eye: '#e8862e' },
+  capybara: { name: 'Capybara',   kind: 'capybara', fur: '#b07d4f', eye: '#1f1512' },
+  wombat:  { name: 'Wombat',      kind: 'wombat', fur: '#8d786c', eye: '#1f1614' },
+  frog:    { name: 'Frog',        kind: 'frog',  fur: '#7cc35a', eye: '#ffd447' },
+  axolotl: { name: 'Axolotl',     kind: 'axolotl', fur: '#f9bccb', eye: '#2b1c28' },
   yippee:  { name: 'Yippee',      kind: 'yippee', fur: '#fbf9fb', eye: '#17151c' },
 };
 for (const k in LOOKS) for (const m of KINDS[LOOKS[k].kind].on || []) LOOKS[k][m] ??= 1;
@@ -143,6 +160,7 @@ const BASE = {
   ball: 0, dirt: 0, bone: 0, fly: 0, carrot: 0, plant: 0, egg: 0,      // tennis ball, digging, bone, butterfly, carrot, seedling, painted egg
   donut: 0, snot: 0, moon: 0, snow: 0, notes: 0, disc: 0, hydrant: 0, soap: 0, bun: 0, links: 0, wheel: 0, seeds: 0, orb: 0,   // the rest are in zoo.js
   swing: 0, bath: 0, pond: 0, wren: 0, balloon: 0, duck: 0, gnat: 0, wall: 0, leaf: 0, lick: 0, party: 0, bouncer: 0, disco: 0, cake: 0,
+  onsen: 0, perch: 0, melon: 0, burrow: 0, cubes: 0, grass: 0, lily: 0, croak: 0, banjo: 0, tank: 0, blow: 0, floaty: 0,
 };
 const KEYS = Object.keys(BASE), SHOWN = KEYS.slice(KEYS.indexOf('zzz'));   // SHOWN: everything drawn around the animal
 const pose = (...p) => Object.assign({}, BASE, ...p);
@@ -385,7 +403,7 @@ function skeleton(p0, yaw, coat) {
 
   const tw = p.ear * .07, e = B.ear;
   const ears = e ? [1, -1].map(s => ({ base: onHead(e[0], e[1] * s, e[2]), tip: onHead(e[3] + e[9] * tw, (e[4] + e[10] * tw) * s, e[5] + e[11] * tw), ra: e[6], rb: e[7] })) : [];
-  return { B, pt, at: (a, b, c) => pt(a + B.out, b, c), hipR: B.hip + clamp(.49 - p0.hz, 0, .24) * .29 * (B.swell ?? 1) + p.br, chestR: B.chest + p.br, wing: [p0.az, p0.bz], hip, chest, H, F, L, U, legs, tail, ears, onHead, side: dir(0, 1, 0), fore: dir(1, 0, 0), up: dir(0, 0, 1) };
+  return { B, coat, pt, at: (a, b, c) => pt(a + B.out, b, c), hipR: B.hip + clamp(.49 - p0.hz, 0, .24) * .29 * (B.swell ?? 1) + p.br, chestR: B.chest + p.br, wing: [p0.az, p0.bz], hip, chest, H, F, L, U, legs, tail, ears, onHead, side: dir(0, 1, 0), fore: dir(1, 0, 0), up: dir(0, 0, 1) };
 }
 
 // Reaching for a spot on the screen, (X, Y) from its feet. Gives the pose at full stretch, the way to face, and the hop it takes when its paw is too short.
@@ -463,7 +481,16 @@ function headGroups(p, S, coat, at = 0) {
   for (const e of S.ears) h.push(prim(e.base, e.tip, e.ra, e.rb, B.ear[8]));
   out.push({ id: 'head', at, prims: h });
   if (B.beak) { const m = p.mouth * .1; out.push({ id: 'beak', fill: coat.beak, at: at + ahead, prims: [prim(on(.22, 0, -.045 + m * .3), on(.37, 0, -.08 + m * .8), .064, .02, .01), prim(on(.22, 0, -.07 - m * .4), on(.33, 0, -.1 - m), .052, .022, .01)] }); }
-  if (coat.hat) out.push({ id: 'hat', fill: coat.hat, at: at + .012, prims: [prim(on(-.05, -.07, .15), on(-.05, .07, .15), .165, .165, .05), prim(on(-.05, 0, .2), on(-.07, 0, .3), .14, .09, .05)] }, { id: 'bobble', fill: '#fff6e6', at: at + .013, prims: [prim(on(-.08, 0, .41), on(-.08, 0, .41), .075, .075, .01)] });
+  if (coat.gills) {                                // three feathery ones on each side
+    const g = [1, -1].map(s => [[.13, .36, .3], [.05, .47, .14], [-.05, .45, -.05]].map(([z, y, h]) => [on(-.07, .27 * s, z), on(-.16 - p.ear * .06, (y + .03 * p.ear) * s, h + .06 * p.ear)]));
+    g.forEach((v, i) => out.push({ id: 'gill', fill: coat.gills, at: at - .02 + (S.L[1] * (i ? -1 : 1) > .35 ? .03 : 0), stalks: v, prims: v.map(([a, b]) => prim(a, b, .035, .058, .012)) }));
+  }
+  const worn = at + .012 + (S.U[2] > .3 ? .6 * max(0, -S.F[1]) : 0);   // from behind, what it wears on its head is in front of its neck
+  if (coat.orange) out.push({ id: 'orange', fill: '#f79a2b', at: worn, prims: [prim(on(-.04, 0, .3), on(-.04, 0, .3), .125, .125, .01)] }, { id: 'leaf', fill: '#4f9f4a', at: worn + .001, prims: [prim(on(-.04, .01, .43), on(-.04, .1, .47), .022, .038, .01)] });
+  if (coat.towel) out.push({ id: 'towel', fill: coat.towel, at: worn, prims: [.03, -.05, -.13].map(x => prim(on(x, -.1, .2), on(x, .1, .2), .05, .05, .03)) });
+  if (coat.helmet) out.push({ id: 'helmet', fill: coat.helmet, at: worn, prims: [prim(on(-.07, -.05, .2), on(-.07, .05, .2), .18, .18, .04), prim(on(.08, -.1, .2), on(.08, .1, .2), .042, .042, .03)] }, { id: 'lamp', fill: '#fff3b8', at: worn + (S.F[1] > -.1 ? .001 : -.001), prims: [prim(on(.08, 0, .31), on(.1, 0, .31), .058, .058, .01)] });
+  if (coat.crown) out.push({ id: 'crown', fill: coat.crown, at: worn, prims: [prim(on(-.07, -.06, .23), on(-.07, .06, .23), .042, .042, .01), ...[-1, 0, 1].map(k => prim(on(-.07, .065 * k, .25), on(-.07, .09 * k, .35 + (k ? 0 : .03)), .038, .016, .008))] });
+  if (coat.hat) out.push({ id: 'hat', fill: coat.hat, at: worn, prims: [prim(on(-.05, -.07, .15), on(-.05, .07, .15), .165, .165, .05), prim(on(-.05, 0, .2), on(-.07, 0, .3), .14, .09, .05)] }, { id: 'bobble', fill: '#fff6e6', at: worn + .001, prims: [prim(on(-.08, 0, .41), on(-.08, 0, .41), .075, .075, .01)] });
   return out;
 }
 
@@ -503,7 +530,8 @@ function headMarks(c, S, coat) {
   if (coat.tan) { patch([.44, 0, -.1], [.2, 0, -.15], .1, .13, [.9, 0, -.3], coat.tan); for (const s of [1, -1]) dab(.2, .09 * s, .135, [.8, .3 * s, .5], .036, .028, coat.tan); }
   if (coat.brows) for (const s of [1, -1]) dab(.225, .11 * s, .145, [.8, .35 * s, .45], .04, .03, coat.brows);
   if (coat.patch) dab(.25, -.155, .03, [.9, -.42, .06], .115, .125, coat.patch);
-  if (coat.spots && B.family !== 'gecko') for (const [x, y, z, q] of [[.1, .06, .24, .042], [.2, .15, .15, .03], [-.12, -.1, .22, .05], [-.2, .12, .1, .05], ...(coat.lots ? [[.02, -.16, .2, .04], [.12, .23, -.08, .035], [-.24, -.1, -.02, .045], [.2, -.02, .17, .026], [.3, .1, -.1, .02]] : [])]) dab(x, y, z, [x, y, z], q, q, coat.spots);
+  if (coat.muzzle) patch([.36, 0, -.02], [.3, 0, -.13], .15, .15, [.95, 0, -.1], coat.muzzle);
+  if (coat.spots && !B.dots) for (const [x, y, z, q] of [[.1, .06, .24, .042], [.2, .15, .15, .03], [-.12, -.1, .22, .05], [-.2, .12, .1, .05], ...(coat.lots ? [[.02, -.16, .2, .04], [.12, .23, -.08, .035], [-.24, -.1, -.02, .045], [.2, -.02, .17, .026], [.3, .1, -.1, .02]] : [])]) dab(x, y, z, [x, y, z], q, q, coat.spots);
   if (coat.points || coat.ears) for (const e of S.ears) blob(c, flat(lerp3(e.base, e.tip, coat.points ? .34 : 0)), flat(e.tip), coat.points ? .1 : e.ra + .004, e.rb + .01, coat.points || coat.ears);
   if (coat.chin) {                                 // follows the jaw: the head's own outline cuts it off below
     const k = B.chin || 0, w = seen(N(.93, 0, -.36)), a = flat(at(.24 + k, 0, -.115)), b = flat(at(.17 + k, 0, -.235));
@@ -517,7 +545,7 @@ function headMarks(c, S, coat) {
   if (coat.backstripe) band(c, Array.from({ length: 9 }, (_, i) => { const a = (.5 + i * .3); return [at(.27 * cos(a), 0, .27 * sin(a)), N(cos(a), 0, sin(a))]; }), .06, coat.stripe);
   else if (coat.stripe) for (const s of [-.09, 0, .09]) band(c, [.75, .95, 1.15].map(a => [at(.28 * cos(a), s, .28 * sin(a)), N(cos(a), s * 1.5, sin(a))]), .036, coat.stripe);
   if (coat.wrinkles) for (const [z, w] of [[.135, .1], [.19, .07]]) band(c, [-1, -.5, 0, .5, 1].map(k => [at(.25 - (z - .135) * .8, k * w, z - .022 * abs(k)), N(.8, k * .3, .5)]), .02, coat.line);
-  if (coat.spots && B.family === 'gecko') for (const [x, y, z, q] of [[0, 0, .18, .034], [.1, .06, .14, .024], [.1, -.06, .14, .024], [-.1, .1, .13, .032], [-.1, -.1, .13, .032], [.2, 0, .1, .02]]) dab(x, y, z, [x * .5, y, z], q, q, coat.spots);
+  if (coat.spots && B.dots) for (const [x, y, z, q] of [[0, 0, .18, .034], [.1, .06, .14, .024], [.1, -.06, .14, .024], [-.1, .1, .13, .032], [-.1, -.1, .13, .032], [.2, 0, .1, .02]]) dab(x, y, z, [x * .5, y, z], q, q, coat.spots);
   if (coat.belly && B.jaws) { const w = clamp(facing(F) * 2 + 1, 0, 1), m = flat(at(B.jaws[1] - .08, 0, -.185)), t = flat(at(.05, 0, -.215)); if (w) blob(c, m, t, .066 * w, .1 * w, coat.belly); }
 }
 function face(c, p, S, coat) {
@@ -541,6 +569,7 @@ function face(c, p, S, coat) {
     if (p.eye < .2) { k.beginPath(); k.arc(0, -.025, .06, PI * .14, PI * .86); k.stroke(); return; }
     if (E.look === 'big') { oval(k, 0, 0, .066, .083 * p.eye, coat.eye); oval(k, -.016, -.036 * p.eye, .023, .025 * p.eye, '#fff'); oval(k, .022, .03 * p.eye, .009, .01 * p.eye, 'rgba(255,255,255,.75)'); return; }
     if (E.look === 'dot') { oval(k, 0, 0, .052, .058 * p.eye, coat.eye); if (E.shine || coat.patch) oval(k, .017, -.02 * p.eye, .015, .015 * p.eye, '#fff'); return; }
+    if (E.look === 'bar') { oval(k, 0, 0, .088, .09 * p.eye, iris); oval(k, 0, 0, .058, max(.008, .034 * p.eye), coat.pupil); return; }
     oval(k, 0, 0, .086, .09 * p.eye, iris);
     if (E.look === 'slit') oval(k, 0, 0, .024, max(.008, .074 * p.eye), coat.pupil); else oval(k, 0, 0, .061, max(.008, .09 * p.eye - .025), coat.pupil);
   }, .02);
@@ -548,7 +577,8 @@ function face(c, p, S, coat) {
   if (p.mouth > .12 && B.mouth) decal(c, at(B.mouth[0], 0, B.mouth[1]), N(1, 0, -.3), S, k => oval(k, 0, .01, .036 + .012 * p.mouth, .02 + .045 * p.mouth, '#e8536b'), .1);
   if (B.line && p.mouth <= .12) decal(c, at(B.mouth[0], 0, B.mouth[1]), N(1, 0, -.2), S, k => { k.beginPath(); k.moveTo(-.045, 0); k.lineTo(.045, 0); k.lineCap = 'round'; k.lineWidth = .034; k.strokeStyle = coat.line; k.stroke(); }, .05);
   if (coat.nose && B.nose) decal(c, at(B.nose[0], 0, B.nose[1]), N(1, 0, .1), S, k => oval(k, 0, 0, B.nose[2], B.nose[3], coat.nose), -.16);
-  if (coat.smile) band(c, Array.from({ length: 11 }, (_, i) => { const a = -1.5 + i * .3, d = [cos(a), sin(a)]; return [at(.19 + .155 * d[0], .15 * d[1], -.055 + .04 * a * a / 2.2), N(d[0], d[1], -.1)]; }), .018, coat.line);
+  if (coat.smile) { const [x, rx, ry, z] = B.grin || [.19, .155, .15, -.055]; band(c, Array.from({ length: 11 }, (_, i) => { const a = -1.5 + i * .3, d = [cos(a), sin(a)]; return [at(x + rx * d[0], ry * d[1], z + .04 * a * a / 2.2), N(d[0], d[1], -.1)]; }), .018, coat.line); }
+  if (B.nostrils) for (const s of [1, -1]) { const [x, y, z] = B.nostrils; decal(c, at(x, y * s, z), N(.9, .2 * s, .3), S, k => oval(k, 0, 0, .012, .01, coat.line), .05); }
   if (B.jaws) {
     const [a, b] = B.jaws, side = k => [1, -1].forEach(s => k(s, N(.12, s, -.05)));
     side((s, n) => { if (p.mouth < .1 && facing(n) > .22) band(c, [[a - .06, .125, -.02], [a + .06, .125, -.075], [b - .14, .108, -.095], [b + .02, .08, -.09]].map(([x, y, z]) => [at(x, y * s, z), n]), .018, coat.line); });
@@ -562,8 +592,8 @@ const pants = (c, S, coat) => { const n = unit(add(S.fore.map(v => -v), S.up, -.
 function bodyMarks(c, S, coat) {
   const { B } = S, along = k => lerp3(S.hip, S.chest, k), ring = a => unit(add(S.side.map(v => v * cos(a)), S.up, sin(a))), R = k => S.hipR + (S.chestR - S.hipR) * k;
   if (coat.belly) {                                // up the front when it sits up, and along the underside of the low ones
-    const [lean, off, fat, under] = B.belly, n = unit(add(S.fore, S.up, lean)), w = clamp(under ? (facing(S.fore) - .72) * 6 : facing(n) * 2.2, 0, 1), low = k => flat(add(along(k), S.up, -R(k)));
-    const side = clamp((.68 - abs(facing(S.fore))) * 5, 0, 1); if (under && side) blob(c, low(.05), low(1.1), S.hipR * .5 * side, S.chestR * .5 * side, coat.belly);
+    const [lean, off, fat, under] = B.belly, n = unit(add(S.fore, S.up, lean)), w = clamp(under ? (facing(S.fore) - .72) * 6 : facing(n) * 2.2, 0, 1) * (under > 1 ? clamp((S.chest[2] - B.z) * 12, 0, 1) : 1), low = k => flat(add(along(k), S.up, -R(k)));
+    const side = clamp((.68 - abs(facing(S.fore))) * 5, 0, 1); if (under === 1 && side) blob(c, low(.05), low(1.1), S.hipR * .5 * side, S.chestR * .5 * side, coat.belly);
     if (w) blob(c, flat(add(along(.25), n, S.hipR * off)), flat(add(along(1), n, S.chestR * off)), S.hipR * fat * w, S.chestR * (fat + .06) * w, coat.belly);
   }
   if (coat.chest) {
@@ -572,7 +602,7 @@ function bodyMarks(c, S, coat) {
   }
   if (coat.pants) pants(c, S, coat);
   if (coat.backstripe) band(c, [-.4, 0, .4, .8, 1.1].map(k => [add(along(k), S.up, R(k) * .97), S.up]), .07, coat.stripe);
-  if (coat.spots) for (const [k, a, q] of B.family === 'gecko' ? [[-.1, 1.57, .04], [.12, 1.1, .036], [.12, 2.04, .036], [.38, 1.57, .042], [.62, 1.05, .036], [.62, 2.09, .036], [.88, 1.57, .04], [.3, .5, .03], [.3, 2.64, .03], [.8, .5, .03], [.8, 2.64, .03]]
+  if (coat.spots) for (const [k, a, q] of B.dots ? [[-.1, 1.57, .04], [.12, 1.1, .036], [.12, 2.04, .036], [.38, 1.57, .042], [.62, 1.05, .036], [.62, 2.09, .036], [.88, 1.57, .04], [.3, .5, .03], [.3, 2.64, .03], [.8, .5, .03], [.8, 2.64, .03]]
     : [[.05, .9, .05], [.3, .2, .058], [.62, .75, .046], [.95, .1, .04], [.1, 2.3, .055], [.42, 2.9, .05], [.75, 2.2, .044], [.5, 1.5, .04], [-.35, 1.7, .05], ...(coat.lots ? [[.18, -.3, .036], [.48, .5, .034], [.8, -.3, .034], [.25, 3.4, .036], [.6, 2.6, .036], [.88, 3.3, .032], [.24, 1.2, .034], [.7, 1.2, .03], [-.1, .1, .034], [-.1, 3, .036]] : [])]) decal(c, add(along(k), ring(a), R(k) * .98), ring(a), S, g => oval(g, 0, 0, q, q * .94, coat.spots), .02);
   if (coat.jumper) {
     const a = add(S.hip, S.fore, .02), b = lerp3(S.chest, S.H, .3), pale = 'rgba(255,255,255,.75)'; blob(c, flat(a), flat(S.chest), S.hipR + .02, S.chestR + .02, coat.jumper); blob(c, flat(S.chest), flat(b), S.chestR + .02, B.throat[1] + .03, coat.jumper);
@@ -596,6 +626,7 @@ function bones(c, S) {
   chain([S.tail[0], S.hip, lerp3(S.hip, S.chest, .5), S.chest, S.H, S.onHead(.24, 0, -.1)], '#ffb521'); S.ears.forEach(e => chain([S.H, e.base, e.tip], '#2fce86'));
 }
 
+const line2 = (c, a, b, w, col) => { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineCap = 'round'; c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
 function star(c, x, y, r, a, fill) { c.beginPath(); for (let i = 0; i < 10; i++) { const q = a + i * PI / 5, s = i % 2 ? r * .48 : r; c.lineTo(x + s * sin(q), y - s * cos(q)); } c.closePath(); c.lineJoin = 'round'; c.lineWidth = r * .9; c.strokeStyle = '#fff'; c.stroke(); c.fillStyle = fill; c.fill(); }
 // Things on the ground around the animal, placed in its own space so they turn with it.
 const ringed = (c, col, w = .11) => { c.lineJoin = c.lineCap = 'round'; c.strokeStyle = '#fff'; c.lineWidth = w; c.stroke(); c.fillStyle = col; c.fill(); };
@@ -712,6 +743,7 @@ function effects(c, p, S, coat, t, ink) {
 const covers = (l, v) => [[l.top, l.knee], [l.knee, l.ankle], [l.ankle, l.toe]].some(([a, b]) => { a = flat(a); b = flat(b); const dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((v[0] - a[0]) * dx + (v[1] - a[1]) * dy) / (dx * dx + dy * dy + 1e-9), 0, 1); return hypot(v[0] - a[0] - dx * t, v[1] - a[1] - dy * t) < .07; });
 
 // x, y: the spot on the ground in canvas pixels. u: pixels per rig unit. yaw: 0 faces right, 90 faces you.
+const WET = ['pond', 'onsen', 'burrow', 'lily', 'tank', 'floaty'];
 function drawAnimal(c, p, o) {
   const coat = COATS[o.coat];
   if (BODY[coat.kind].blank) p = { ...p, happy: 0, dizzy: 0, mouth: 0, cheek: 0, gx: 0, gy: 0, eye: p.dz < .5 && p.eye < .5 ? 0 : 1 };   // the same blank stare whatever it does; its eyes only close when it's curled up asleep
@@ -719,7 +751,7 @@ function drawAnimal(c, p, o) {
   const prims = groups.flatMap(g => g.prims), edge = coat.outline ? .044 : 0, rim = max(.058, 2 / o.u) + edge, g = makeGrid(prims, clamp(3.4 / o.u, .017, .045), rim + .06);
   c.save(); c.translate(o.x, o.y); c.scale(o.u, o.u);
   if (o.head) { const h = flat(S.H); c.translate(-h[0], -h[1]); }
-  else if (o.ink && p.pond < .5) {                  // the shadow; on water there is none
+  else if (o.ink && !WET.some(k => p[k] > .5)) {    // the shadow; on water there is none
     c.beginPath();
     for (const { a3, b3, ra, rb } of prims) { const n = max(1, ceil(hypot(b3[0] - a3[0], b3[1] - a3[1]) / clamp(min(ra, rb) * .7, .02, .09))); for (let i = 0; i <= n; i++) { const v = lerp3(a3, b3, i / n), r = (ra + (rb - ra) * i / n) * .95, x = v[0] + v[2] * .3, y = (v[1] - v[2] * .12) * CY + .02; c.moveTo(x + r, y); c.ellipse(x, y, r, r * .5, 0, 0, TAU); } }
     c.fillStyle = o.ink.shadow; c.fill();
@@ -753,6 +785,7 @@ function drawAnimal(c, p, o) {
     if (q.id === 'leg' && coat.spots && S.B.family === 'dog') { const v = flat(lerp3(q.leg.knee, q.leg.ankle, .45)); oval(c, v[0] + .02, v[1], .032, .032, coat.spots); }
     if (q.id === 'leg' && coat.jumper && q.front) blob(c, flat(q.leg.top), flat(lerp3(q.leg.top, q.leg.knee, .6)), .13, .1, coat.jumper);
     if (q.id === 'wing' && coat.wingbars) for (const k of [.35, .62]) { const [a, b] = [q.prims[1].a, q.prims[1].b], x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k, l = hypot(b[0] - a[0], b[1] - a[1]) || 1; c.beginPath(); c.moveTo(x - (b[1] - a[1]) / l * .16, y + (b[0] - a[0]) / l * .16); c.lineTo(x + (b[1] - a[1]) / l * .16, y - (b[0] - a[0]) / l * .16); c.lineWidth = .036; c.strokeStyle = 'rgba(255,255,255,.85)'; c.stroke(); }
+    if (q.stalks) for (const [a, b] of q.stalks) line2(c, flat(lerp3(a, b, .2)), flat(lerp3(a, b, .92)), .018, 'rgba(120,20,60,.28)');
     if (q.spikes && coat.ridges) for (const b of q.spikes) blob(c, b.a, b.b, b.ra, b.rb + .01, coat.ridges);
     c.restore();
     c.beginPath();

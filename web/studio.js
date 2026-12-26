@@ -7,9 +7,9 @@ const MARK = [['White', '#f1eeea'], ['Cream', '#f0d9b5'], ['Ginger', '#ee8b36'],
 const SKIN = [['Green', '#6fae54'], ['Dark green', '#3f7a3a'], ['Mint', '#8fd9b0'], ['Yellow', '#f0c04e'], ['Orange', '#ee8b36'], ['Blue', '#5aa9d6'], ['Pink', '#f2a3b5'], ['Grey', '#8a8f9b'], ['White', '#f3f1ed']];
 const FEATHER = [['Blue', '#57b4ff'], ['Yellow', '#ffd95a'], ['Red', '#e5534b'], ['Green', '#6cc26a'], ['Orange', '#f59a3c'], ['Pink', '#f7a8bd'], ['Brown', '#8a5b3c'], ['Black', '#22202a'], ['White', '#f3f1ed']];
 const EXTRA = [['Red', '#e5484d'], ['Yellow', '#ffd447'], ['Green', '#3f7a3a'], ['Blue', '#3350e8'], ['Sky blue', '#2f7fd6'], ['Purple', '#7a5bd0'], ['Pink', '#f07fa0'], ['Black', '#1d1a22'], ['White', '#f1eeea']];
-const MARKS = { socks: 'Socks', chin: 'Chin', chest: 'Chest', tip: 'Tail tip', stripes: 'Stripes', points: 'Siamese points', mask: 'Black mask', wrinkles: 'Wrinkles', tongue: 'Tongue out', bowtie: 'Bow tie', facemask: 'Face mask', brows: 'Eyebrows', odd: 'Odd eyes', blaze: 'White muzzle', pants: 'Fluffy pants', bandana: 'Bandana', spots: 'Spots', lots: 'Extra spots', patch: 'Eye patch', collar: 'Collar', tan: 'Tan points', jumper: 'Jumper', hat: 'Bobble hat', belly: 'Pale belly', backstripe: 'Back stripe', cheeks: 'Full cheeks', blush: 'Rosy cheeks', crest: 'Crest', wingbars: 'Wing bars', cheekdots: 'Cheek spots', teeth: 'Toothy grin', ridges: 'Spikes', bands: 'Tail bands', shades: 'Sunglasses', fat: 'Chubby tail', smile: 'Smile' };
+const MARKS = { socks: 'Socks', chin: 'Chin', chest: 'Chest', tip: 'Tail tip', stripes: 'Stripes', points: 'Siamese points', mask: 'Black mask', wrinkles: 'Wrinkles', tongue: 'Tongue out', bowtie: 'Bow tie', facemask: 'Face mask', brows: 'Eyebrows', odd: 'Odd eyes', blaze: 'White muzzle', pants: 'Fluffy pants', bandana: 'Bandana', spots: 'Spots', lots: 'Extra spots', patch: 'Eye patch', collar: 'Collar', tan: 'Tan points', jumper: 'Jumper', hat: 'Bobble hat', belly: 'Pale belly', backstripe: 'Back stripe', cheeks: 'Full cheeks', blush: 'Rosy cheeks', crest: 'Crest', wingbars: 'Wing bars', cheekdots: 'Cheek spots', teeth: 'Toothy grin', ridges: 'Spikes', bands: 'Tail bands', shades: 'Sunglasses', fat: 'Chubby tail', smile: 'Smile', muzzle: 'Muzzle', orange: 'Orange on its head', towel: 'Towel', helmet: 'Digging helmet', crown: 'Crown' };
 // The marks that are drawn in the marking colour.
-const COLOURED = ['socks', 'chin', 'chest', 'tip', 'facemask', 'brows', 'blaze', 'pants', 'spots', 'lots', 'patch', 'tan', 'belly', 'bands'];
+const COLOURED = ['socks', 'chin', 'chest', 'tip', 'facemask', 'brows', 'blaze', 'pants', 'spots', 'lots', 'patch', 'tan', 'belly', 'bands', 'muzzle'];
 const POSES = [['sit', 'Sit'], ['walk', 'Walk'], ['sleep', 'Sleep'], ['roll', 'Roll over']];
 
 let looks = [], coat = 'smoke', undo = null, due = 0;
@@ -32,7 +32,7 @@ function swatches(key, list) {
   const own = el(`<label class="sw own" title="Any colour"><input type="color" aria-label="Any colour"><i></i></label>`); own.firstChild.oninput = e => edit({ [key]: e.target.value }); $(key).append(own);
 }
 // Another animal: it starts with the marks it is known for, and with its own colours when fur, feathers and skin would not suit each other.
-const coated = k => ({ bird: 'Feathers', gator: 'Skin', gecko: 'Skin' })[k] || 'Fur', typical = k => Object.values(LOOKS).find(l => l.kind === k);
+const coated = k => ({ bird: 'Feathers', gator: 'Skin', gecko: 'Skin', frog: 'Skin', axolotl: 'Skin' })[k] || 'Fur', typical = k => Object.values(LOOKS).find(l => l.kind === k);
 const kept = {};                                          // the colours it had as each animal, so going back brings them back
 function become(kind) {
   const o = look(coat), from = typical(o.kind), to = typical(kind), plain = v => (v || '').toLowerCase(), patch = { kind };

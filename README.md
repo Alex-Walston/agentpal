@@ -41,13 +41,21 @@ Each breed also has its own two: a pug eats a doughnut or dozes off, a husky how
 
 ![An alligator with a small bird cleaning its teeth, an alligator popping balloons, and a gecko catching a fly, climbing a tree and sheltering under a leaf](docs/reptiles.gif)
 
+**Capybaras** soak in a hot spring, let birds sit on them and eat watermelon. **Wombats** dig burrows, stack cubes and munch grass.
+
+![A capybara in a hot spring with an orange on its head, a capybara with two birds on it, a capybara eating watermelon, a wombat digging a burrow and a wombat stacking brown cubes](docs/wild.gif)
+
+**Frogs** hop between lily pads, croak and play the banjo. **Axolotls** swim in a tank, blow bubbles and float in a pool ring.
+
+![A frog hopping between lily pads, a frog playing the banjo, a frog croaking, an axolotl swimming in a tank and an axolotl blowing a bubble](docs/pond.gif)
+
 ## Make it yours
 
-![Fifteen animals: four cats, a bunny, a puppy, a pug, a husky, a corgi, a dalmatian, a dachshund, a hamster, a bird, an alligator and a gecko](docs/animals.png)
+![Nineteen animals: four cats, a bunny, a puppy, a pug, a husky, a corgi, a dalmatian, a dachshund, a hamster, a bird, an alligator, a gecko, a capybara, a wombat, a frog and an axolotl](docs/animals.png)
 
-Start from one of these or make your own. Choose the colours and give it a name. Each kind has its own options too, such as a pug's bow tie, a husky's odd eyes, a dachshund's jumper, a bird's crest, an alligator's sunglasses or a gecko's chubby tail.
+Start from one of these or make your own. Choose the colours and give it a name. Each kind has its own options too, such as a pug's bow tie, a husky's odd eyes, a dachshund's jumper, a bird's crest, an alligator's sunglasses, a gecko's chubby tail, a wombat's digging helmet, a frog's crown or the colour of an axolotl's gills. The menu bar icon turns into a silhouette of the animal you pick.
 
-![A black pug with a yellow bow tie, a brown husky with odd eyes, a dachshund in a green jumper and hat, a yellow bird with a crest, a blue alligator in sunglasses and a mint gecko with red spots](docs/looks.png)
+![A black pug with a yellow bow tie, a brown husky with odd eyes, a dachshund in a green jumper and hat, a yellow bird with a crest, a blue alligator in sunglasses, a mint gecko with red spots, a capybara with an orange on its head, a grey wombat in a yellow helmet, a blue frog with a crown and a dark axolotl with purple gills](docs/looks.png)
 
 ![The customizer window, with Huey on the left and his colours and markings on the right](docs/customize.png)
 
@@ -78,6 +86,6 @@ Codex only runs hooks you have approved. In the ChatGPT app, go to Settings, the
 
 ## Credit
 
-AgentPal was inspired by **[Cat cursor](https://www.catcursor.space/)** by **Bitan** ([@bitan_builds](https://x.com/bitan_builds)). The idea of a little cat that follows your pointer, and many of its moves, started there. If you like this, [try the original](https://cat-cursor-xi.vercel.app/) or [buy Bitan a coffee](https://buymeacoffee.com/bitanpaul).
+AgentPal was inspired by **[Cat cursor](https://www.catcursor.space/)** by **Bitan** ([@bitan_builds](https://x.com/bitan_builds)). The idea of a little cat that follows your pointer, and many of its moves, started there. If you like this, [try the original](https://cat-cursor-xi.vercel.app/).
 
 The Cat cursor name, app and artwork belong to Bitan. AgentPal is a separate project with its own code and drawings, and Bitan has not endorsed it.

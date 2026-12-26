@@ -7,7 +7,8 @@ final class MenuBar: NSObject, NSMenuDelegate {
   var customize: () -> Void = {}
   init(pet: Pet, hub: AgentHub) {
     self.pet = pet; self.hub = hub; super.init()
-    item.button?.image = Self.face; item.button?.imagePosition = .imageLeading
+    item.button?.imagePosition = .imageLeading
+    pet.changed = { [unowned self] in self.item.button?.image = Faces.icon(self.pet.kind) }; pet.changed()
     let m = NSMenu(); m.delegate = self; item.menu = m
   }
   func refresh() {
@@ -60,18 +61,4 @@ final class MenuBar: NSObject, NSMenuDelegate {
   private func say(_ t: String, _ s: String) { let a = NSAlert(); a.messageText = t; a.informativeText = s; NSApp.activate(ignoringOtherApps: true); a.runModal() }
 
   final class Act: NSObject { let f: () -> Void; init(_ f: @escaping () -> Void) { self.f = f }; @objc func go() { f() } }
-
-  static let face: NSImage = {
-    let i = NSImage(size: NSSize(width: 19, height: 18), flipped: true) { _ in
-      let p = NSBezierPath(); p.windingRule = .evenOdd
-      p.move(to: NSPoint(x: 3, y: 1.4)); p.curve(to: NSPoint(x: 7, y: 4.6), controlPoint1: NSPoint(x: 4.4, y: 2), controlPoint2: NSPoint(x: 5.8, y: 3.4))
-      p.curve(to: NSPoint(x: 12, y: 4.6), controlPoint1: NSPoint(x: 8.6, y: 4.2), controlPoint2: NSPoint(x: 10.4, y: 4.2))
-      p.curve(to: NSPoint(x: 16, y: 1.4), controlPoint1: NSPoint(x: 13.2, y: 3.4), controlPoint2: NSPoint(x: 14.6, y: 2))
-      p.curve(to: NSPoint(x: 9.5, y: 16.8), controlPoint1: NSPoint(x: 18.6, y: 10), controlPoint2: NSPoint(x: 17, y: 16.8))
-      p.curve(to: NSPoint(x: 3, y: 1.4), controlPoint1: NSPoint(x: 2, y: 16.8), controlPoint2: NSPoint(x: 0.4, y: 10)); p.close()
-      for x in [6.6, 12.4] { p.appendOval(in: NSRect(x: x - 2, y: 8, width: 4, height: 4)); p.appendOval(in: NSRect(x: x - 1.05, y: 8.95, width: 2.1, height: 2.1)) }
-      NSColor.black.setFill(); p.fill(); return true
-    }
-    i.isTemplate = true; return i
-  }()
 }
