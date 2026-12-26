@@ -66,7 +66,7 @@ const KINDS = {
   bird:      { name: 'Bird', marks: ['belly', 'crest', 'wingbars', 'cheekdots'], on: ['belly', 'cheekdots'], mark: '#fdf6e3', extra: ['Wing colour', '#2f7fd6'] },
   gator:     { name: 'Alligator', marks: ['belly', 'teeth', 'ridges', 'bands', 'shades'], on: ['belly', 'teeth', 'ridges'], mark: '#e6e2a4', extra: ['Spike colour', '#3f7a3a', 'ridges'] },
   gecko:     { name: 'Gecko', marks: ['spots', 'bands', 'fat', 'smile', 'belly'], on: ['spots', 'bands', 'smile'], mark: '#7b4a26' },
-  capybara:  { name: 'Capybara', marks: ['muzzle', 'orange', 'towel', 'blush', 'socks'], on: ['muzzle'], mark: '#74503a', extra: ['Towel colour', '#57b4ff', 'towel'] },
+  capybara:  { name: 'Capybara', marks: ['muzzle', 'orange', 'blush', 'socks'], on: ['muzzle'], mark: '#74503a' },
   wombat:    { name: 'Wombat', marks: ['muzzle', 'backstripe', 'blush', 'socks', 'helmet'], on: ['muzzle'], mark: '#c3b0a2', extra: ['Helmet colour', '#ffc93c', 'helmet'] },
   frog:      { name: 'Frog', marks: ['belly', 'smile', 'blush', 'spots', 'crown'], on: ['belly', 'smile', 'blush'], mark: '#eef3b8', extra: ['Crown colour', '#ffc93c', 'crown'] },
   axolotl:   { name: 'Axolotl', marks: ['smile', 'blush', 'belly', 'spots'], on: ['smile', 'blush'], mark: '#fdeef0', extra: ['Gill colour', '#ee6a8c'] },
@@ -103,7 +103,7 @@ function makeCoat(o) {
   if (has('stripes') || has('backstripe')) c.stripe = dark ? toward(o.fur, [255, 255, 255], .2) : toward(o.fur, deep, .26);
   if (has('points')) c.points = dark ? toward(o.fur, [255, 255, 255], .16) : toward(o.fur, [58, 40, 36], .72);
   for (const k of ['socks', 'chin', 'chest', 'tip', 'facemask', 'brows', 'blaze', 'pants', 'spots', 'lots', 'patch', 'tan', 'belly', 'bands', 'muzzle']) if (has(k)) c[k] = mark;
-  for (const k of ['bowtie', 'bandana', 'collar', 'jumper', 'hat', 'ridges', 'towel', 'helmet', 'crown']) if (has(k)) c[k] = extra;
+  for (const k of ['bowtie', 'bandana', 'collar', 'jumper', 'hat', 'ridges', 'helmet', 'crown']) if (has(k)) c[k] = extra;
   for (const k of ['wrinkles', 'tongue', 'cheeks', 'blush', 'wingbars', 'cheekdots', 'teeth', 'shades', 'fat', 'smile', 'backstripe', 'crest', 'orange']) if (has(k)) c[k] = 1;
   if (has('mask')) { c.mask = c.ears = dark ? '#0c0b0f' : '#2f272b'; c.nose = '#0b090b'; }
   if (o.kind === 'dalmatian' && has('spots')) c.ears = mark;
@@ -487,7 +487,6 @@ function headGroups(p, S, coat, at = 0) {
   }
   const worn = at + .012 + (S.U[2] > .3 ? .6 * max(0, -S.F[1]) : 0);   // from behind, what it wears on its head is in front of its neck
   if (coat.orange) out.push({ id: 'orange', fill: '#f79a2b', at: worn, prims: [prim(on(-.04, 0, .3), on(-.04, 0, .3), .125, .125, .01)] }, { id: 'leaf', fill: '#4f9f4a', at: worn + .001, prims: [prim(on(-.04, .01, .43), on(-.04, .1, .47), .022, .038, .01)] });
-  if (coat.towel) out.push({ id: 'towel', fill: coat.towel, at: worn, prims: [.03, -.05, -.13].map(x => prim(on(x, -.1, .2), on(x, .1, .2), .05, .05, .03)) });
   if (coat.helmet) out.push({ id: 'helmet', fill: coat.helmet, at: worn, prims: [prim(on(-.07, -.05, .2), on(-.07, .05, .2), .18, .18, .04), prim(on(.08, -.1, .2), on(.08, .1, .2), .042, .042, .03)] }, { id: 'lamp', fill: '#fff3b8', at: worn + (S.F[1] > -.1 ? .001 : -.001), prims: [prim(on(.08, 0, .31), on(.1, 0, .31), .058, .058, .01)] });
   if (coat.crown) out.push({ id: 'crown', fill: coat.crown, at: worn, prims: [prim(on(-.07, -.06, .23), on(-.07, .06, .23), .042, .042, .01), ...[-1, 0, 1].map(k => prim(on(-.07, .065 * k, .25), on(-.07, .09 * k, .35 + (k ? 0 : .03)), .038, .016, .008))] });
   if (coat.hat) out.push({ id: 'hat', fill: coat.hat, at: worn, prims: [prim(on(-.05, -.07, .15), on(-.05, .07, .15), .165, .165, .05), prim(on(-.05, 0, .2), on(-.07, 0, .3), .14, .09, .05)] }, { id: 'bobble', fill: '#fff6e6', at: worn + .001, prims: [prim(on(-.08, 0, .41), on(-.08, 0, .41), .075, .075, .01)] });

@@ -223,11 +223,11 @@ Object.assign(FRONT, {
     const [x, y] = inPlace(S, 0, 0, .1), rx = 1.12 * k, ry = .36 * k; c.beginPath(); c.moveTo(x - rx, y); for (let i = 0; i <= 24; i++) c.lineTo(x - rx + 2 * rx * i / 24, y + .015 * sin(i * .9 + t * TAU * 2) * sin(PI * i / 24)); c.ellipse(x, y, rx, ry, 0, 0, PI); c.closePath(); c.fillStyle = '#a5dfe6'; c.fill();
     for (const [a, b, w] of [[-.3, .2, .16], [.35, .25, .14]]) { c.beginPath(); c.moveTo(x + a - w, y + b); c.quadraticCurveTo(x + a, y + b + .03, x + a + w, y + b); c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = .024; c.stroke(); }
     for (const [a, b, o] of [[-.72, .06, 0], [.66, .1, 2]]) orange(c, x + a + .03 * sin(t * TAU + o), y + b + .018 * sin(t * TAU * 2 + o), .105 * k, .3 * sin(t * TAU + o));
-    if (!S.coat.orange && !S.coat.towel) { const h = flat(S.onHead(-.03, 0, .285)); orange(c, h[0], h[1] - .01, .12 * k, .06 * sin(t * TAU)); }
+    if (!S.coat.orange) { const h = flat(S.onHead(-.03, 0, .285)); orange(c, h[0], h[1] - .01, .12 * k, .06 * sin(t * TAU)); }
     stones(c, x, y, k, 0, PI); steam(c, t, [[-.35, .3], [.42, .8]], k * .8);
   },
   perch(c, p, S, t, ink, k) {
-    const d = S.F[0] < 0 ? -1 : 1, top = S.coat.orange ? .41 : S.coat.towel ? .24 : .19;
+    const d = S.F[0] < 0 ? -1 : 1, top = S.coat.orange ? .41 : .19;
     for (const [seat, from, a, b, col, wing, look] of [[[-.03, 0, top], [-1.3 * d, -1.0], .04, .84, '#ffd447', '#e0a51f', 1], [[.36, 0, .135], [1.35 * d, -.9], .26, .78, '#6fc3f5', '#3f93cf', -1]]) {
       const inn = ramp(t, a, a + .12), out = ramp(t, b, b + .12), air = 1 - inn + out; if (air >= 1) continue; const m = flat(S.onHead(...seat)), rest = (t - a - .12) * 9, hop = air < .02 && rest % 2 < .5 ? sin(PI * (rest % 2) / .5) : 0, side = out > 0 ? -1 : 1;
       faded(c, min(1, (1.02 - air) * 6) * k, () => birdie(c, m[0] + from[0] * air, m[1] + from[1] * air * (1.3 - .3 * air) - .06 * hop, .95 * d * look * side, air > .03, 0, t, col, wing));
