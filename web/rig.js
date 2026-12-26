@@ -40,7 +40,7 @@ const BODY = {
     eye: { look: 'slit', at: [.098, .122, .175], n: [.82, .36, .42], r: .66 }, mouth: null, out: .36, icon: [17, 40], top: .92, low: .72, hit: [.75, .85], view: .84, word: 'Chomp!' },
   gecko: { ...CAT, family: 'gecko', z: .16, legs: .4, long: 1.05, neck: .56, reach: .95, wide: 1.6, limb: .68, swell: .2, toes: 1, hip: .15, chest: .145, belly: [-.5, .5, .6, 1], throat: [.135, .145], skull: [.08, .18, .1], snout: [.1, .22, -.03, .155, .125, .08], lump: [.05, .15, .09, .1], ear: null, tail: { n: 11, sl: .076, r: [.1, .08], k: .06, lock: [-5, 22], back: .08, up: 0 },
     eye: { look: 'slit', at: [.118, .205, .12], n: [.66, .72, .22], r: .95 }, mouth: null, out: .08, icon: [22, 38], top: .95, low: .72, hit: [.62, .85], view: .92, word: 'Chirp!' },
-  yippee: { ...CAT, family: 'yippee', z: .25, legs: .6, long: .82, neck: 1.02, reach: .7, wide: .95, limb: .84, swell: .3, hip: .185, chest: .175, throat: [.15, .17], skull: [.13, .37, .1], point: 1, stands: 1, arm: .26, ear: null, tail: { n: 1, sl: .01, r: [.06, 0], k: .04, back: -.06, up: 0 },
+  yippee: { ...CAT, family: 'yippee', z: .25, legs: .6, long: .82, neck: 1.02, reach: .7, wide: .95, limb: .84, swell: .3, hip: .185, chest: .175, throat: [.15, .17], skull: [.13, .37, .1], point: 1, stands: 1, blank: 1, arm: .26, ear: null, tail: { n: 1, sl: .01, r: [.06, 0], k: .04, back: -.06, up: 0 },
     eye: { look: 'big', at: [.335, .19, .055], n: [.93, .36, .04], r: 1.8 }, mouth: [.385, -.12], line: 1, out: .1, over: .62, turn: 34, icon: [23, 27], top: 1.36, low: .95, hit: [.6, 1.3], cheer: 'cheer', word: 'Yippee!' },
 };
 // What the customizer offers for each kind. marks: its options, on: the ones it starts with, mark: colour of its markings, extra: one more colour, for a thing it wears or has.
@@ -529,6 +529,9 @@ function face(c, p, S, coat) {
     const lens = s => at(ex + .02, ey * 1.04 * s, ez), a = flat(lens(1)), b = flat(lens(-1));
     if (facing(F) > -.2) { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineWidth = .03; c.lineCap = 'round'; c.strokeStyle = '#17151c'; c.stroke(); }
     for (const s of [1, -1]) decal(c, lens(s), N(na, nb * .6 * s, .1), S, k => { k.beginPath(); k.roundRect(-.095, -.062, .19, .125, .05); k.fillStyle = '#17151c'; k.fill(); k.beginPath(); k.moveTo(-.05, .02); k.lineTo(-.005, -.03); k.lineWidth = .018; k.lineCap = 'round'; k.strokeStyle = 'rgba(255,255,255,.7)'; k.stroke(); }, -.1);
+  } else if (B.blank && p.eye < .2) {                 // asleep: two level lines, so it doesn't look cross
+    const a = flat(at(ex, ey, ez)), b = flat(at(ex, -ey, ez)), n = hypot(b[0] - a[0], b[1] - a[1]) || 1, x = (b[0] - a[0]) / n, y = (b[1] - a[1]) / n;
+    for (const [v, s] of [[a, 1], [b, -1]]) { const w = .1 * facing(N(na, nb * s, nd)); if (w > .01) { c.beginPath(); c.moveTo(v[0] - x * w, v[1] - y * w); c.lineTo(v[0] + x * w, v[1] + y * w); c.lineWidth = .04; c.lineCap = 'round'; c.strokeStyle = coat.lid; c.stroke(); } }
   } else for (const s of [1, -1]) decal(c, at(ex, ey * s, ez), N(na, nb * s, nd), S, k => {
     k.translate(p.gx * .026 * E.r, p.gy * .022 * E.r); k.scale(E.r, E.r);
     const dark = coat.mask || coat.patch && s < 0, lid = dark ? '#cbb7a0' : coat.lid, iris = s < 0 && coat.eye2 || coat.eye;
@@ -710,7 +713,9 @@ const covers = (l, v) => [[l.top, l.knee], [l.knee, l.ankle], [l.ankle, l.toe]].
 
 // x, y: the spot on the ground in canvas pixels. u: pixels per rig unit. yaw: 0 faces right, 90 faces you.
 function drawAnimal(c, p, o) {
-  const coat = COATS[o.coat], S = skeleton(p, o.yaw, coat), groups = o.head ? headGroups(p, S, coat) : bodyGroups(p, S, coat);
+  const coat = COATS[o.coat];
+  if (BODY[coat.kind].blank) p = { ...p, happy: 0, dizzy: 0, mouth: 0, cheek: 0, gx: 0, gy: 0, eye: p.dz < .5 && p.eye < .5 ? 0 : 1 };   // the same blank stare whatever it does; its eyes only close when it's curled up asleep
+  const S = skeleton(p, o.yaw, coat), groups = o.head ? headGroups(p, S, coat) : bodyGroups(p, S, coat);
   const prims = groups.flatMap(g => g.prims), edge = coat.outline ? .044 : 0, rim = max(.058, 2 / o.u) + edge, g = makeGrid(prims, clamp(3.4 / o.u, .017, .045), rim + .06);
   c.save(); c.translate(o.x, o.y); c.scale(o.u, o.u);
   if (o.head) { const h = flat(S.H); c.translate(-h[0], -h[1]); }

@@ -14,7 +14,7 @@ const waiter = (name, only, s, fps, f, more) => ({ name, n: Math.round(s * 12), 
 // One big "yippee": down, up with everything in the air, a smaller hop, and done. It does the same once when an agent finishes.
 const YAY = t => {
   const down = bump(t, .06, .2) + .5 * bump(t, .46, .54), up = bump(t, .17, .47), hop = bump(t, .52, .7), air = max(up, .5 * hop), p = pose({ party: 1 }); p.sq = 1 - .12 * down; p.dz -= .05 * down; p.lift = .62 * up + .26 * hop; p.pit = -12 * air;
-  p.ax += .12 * air; p.bx += .12 * air; p.az = p.bz = .34 * air; p.ay += .14 * air; p.by -= .14 * air; p.mz = p.nz = .05 * air; p.mx -= .06 * air; p.nx -= .06 * air; p.mouth = .9 * ramp(air, .1, .3); p.happy = t > .2 && t < .74 ? 1 : 0; p.hr = 9 * sin(t * TAU * 5) * bump(t, .5, .95); p.hp = -10 * air; return p;
+  p.ax += .12 * air; p.bx += .12 * air; p.az = p.bz = .34 * air; p.ay += .14 * air; p.by -= .14 * air; p.mz = p.nz = .05 * air; p.mx -= .06 * air; p.nx -= .06 * air; p.hr = 9 * sin(t * TAU * 5) * bump(t, .5, .95); p.hp = -10 * air; return p;
 };
 CLIPS.cheer = { name: 'Cheer', n: 30, s: 2.4, hidden: 1, f: YAY };
 const PAPER = ['#ff4f6d', '#ffc93c', '#3fc46b', '#4d7dff', '#b86bff', '#ff8a2b'];
@@ -85,12 +85,12 @@ Object.assign(CLIPS, {
   yay: waiter('Yippee!', 'yippee', 3.4, 30, t => YAY(t), { big: 1, aim: 62 }),
   bouncer: waiter('Trampoline', 'yippee', 5.2, 30, t => {   // four bounces: up, a somersault, up, and a somersault back
     const i = floor(t * 4), q = t * 4 % 1, air = 4 * q * (1 - q), p = pose({ bouncer: 1 }), turn = ramp(q, .16, .84); p.lift = .3 + (i % 2 ? .95 : .55) * air - .1 * (1 - ramp(air, 0, .25)); p.pit = i === 1 ? 360 * turn : i === 3 ? 360 * (1 - turn) : i === 2 ? 360 : 0;
-    p.sq = 1 - .13 * (1 - ramp(air, 0, .22)); const k = ramp(air, .2, .8); p.ax += .1 * k; p.bx += .1 * k; p.az = p.bz = .14 * k; p.mx -= .1 * k; p.nx -= .1 * k; p.mz = p.nz = .08 * k; p.happy = air > .5 ? 1 : 0; p.mouth = i % 2 && air > .3 ? .8 : 0; p.hp = -8 * k; return p; }, { big: 1, aim: 58 }),
+    p.sq = 1 - .13 * (1 - ramp(air, 0, .22)); const k = ramp(air, .2, .8); p.ax += .1 * k; p.bx += .1 * k; p.az = p.bz = .14 * k; p.mx -= .1 * k; p.nx -= .1 * k; p.mz = p.nz = .08 * k; p.hp = -8 * k; return p; }, { big: 1, aim: 58 }),
   disco: waiter('Disco', 'yippee', 4, 30, t => {
-    const a = t * TAU * 4, s = sin(a), b = abs(sin(a)), up = t > .5 ? 1 : 0, p = pose({ disco: 1, happy: t % .5 > .25 ? 1 : 0 }); p.shift = .07 * s; p.roll = 8 * s; p.hr = -14 * s; p.hy = 14 * sin(a / 2); p.lift = .07 * b; p.dz -= .03 * (1 - b); p.yaw = 22 * sin(t * TAU);
+    const a = t * TAU * 4, s = sin(a), b = abs(sin(a)), up = t > .5 ? 1 : 0, p = pose({ disco: 1 }); p.shift = .07 * s; p.roll = 8 * s; p.hr = -14 * s; p.hy = 14 * sin(a / 2); p.lift = .07 * b; p.dz -= .03 * (1 - b); p.yaw = 22 * sin(t * TAU);
     const k = max(0, s), m = max(0, -s); p.az = (up ? .34 : .16) * k; p.bz = (up ? .34 : .16) * m; p.ax += .12 * k; p.bx += .12 * m; p.ay += .08 * k; p.by -= .08 * m; return p; }, { big: 1, aim: 80 }),
-  cake: waiter('Birthday cake', 'yippee', 5, 24, t => {     // looks, breathes in, blows, and is very pleased
-    const inn = bump(t, .3, .46), out = bump(t, .44, .62), glad = t > .64 && t < .94 ? 1 : 0, h = glad ? abs(sin((t - .64) / .3 * TAU)) : 0, p = pose({ cake: 1 }); p.hp = 8 - 14 * inn + 10 * out; p.dx += -.05 * inn + .07 * out; p.dz += .03 * inn - .03 * out; p.cheek = inn; p.mouth = .35 * inn + .5 * out + .8 * glad * (h > .3 ? 1 : 0); p.eye = out > .2 ? .1 : blink(t, .14, .025); p.happy = glad; p.lift = .16 * h; p.gy = .4; p.gx = .3; p.hr = 5 * sin(t * TAU) * (1 - glad); return p; }, { aim: 56 }),
+  cake: waiter('Birthday cake', 'yippee', 5, 24, t => {     // looks, leans back, puffs the candles out, and hops
+    const inn = bump(t, .3, .46), out = bump(t, .44, .62), glad = t > .64 && t < .94 ? 1 : 0, h = glad ? abs(sin((t - .64) / .3 * TAU)) : 0, p = pose({ cake: 1 }); p.hp = 8 - 14 * inn + 10 * out; p.dx += -.05 * inn + .07 * out; p.dz += .03 * inn - .03 * out; p.lift = .16 * h; p.hr = 5 * sin(t * TAU) * (1 - glad); return p; }, { aim: 56 }),
   /* ---------- gecko ---------- */
   bug: waiter('Catching flies', 'gecko', 4, 30, t => {
     const [y, z] = GNAT(t), hunt = t < .6, p = pose(SIT, { gnat: 1 }); p.hy = hunt ? 36 * y : 36 * GNAT(.6)[0] * (1 - ramp(t, .68, .76)); p.hp = hunt ? -34 * (z - .55) : -34 * (GNAT(.6)[1] - .55) * (1 - ramp(t, .68, .76)); p.gx = hunt ? -y * 1.2 : 0; p.gy = hunt ? -.6 : 0; p.happy = t > .74 && t < .94 ? 1 : 0; p.dz += t > .7 && t < .9 ? .012 * sin(t * 120) : 0; p.tw = 20 * sin(t * TAU * 2); return p; }),

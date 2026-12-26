@@ -41,7 +41,7 @@ Each breed also has its own two: a pug eats a doughnut or dozes off, a husky how
 
 ![An alligator with a small bird cleaning its teeth, an alligator popping balloons, and a gecko catching a fly, climbing a tree and sheltering under a leaf](docs/reptiles.gif)
 
-**Yippee** throws confetti, does somersaults on a trampoline, dances at the disco and blows out birthday candles. It also cheers when an agent finishes.
+**Yippee** throws confetti, does somersaults on a trampoline, dances at the disco and blows out birthday candles. He also cheers when an agent finishes.
 
 ![A white creature with big black eyes jumping in confetti under the word Yippee, bouncing on a trampoline, dancing under a disco ball, looking at a birthday cake and typing](docs/yippee.gif)
 
@@ -86,4 +86,4 @@ AgentPal was inspired by **[Cat cursor](https://www.catcursor.space/)** by **Bit
 
 The Cat cursor name, app and artwork belong to Bitan. AgentPal is a separate project with its own code and drawings, and Bitan has not endorsed it.
 
-Yippee is a drawing of the TBH creature, a character by **@acmeiku** ([princestarangel](https://www.tumblr.com/princestarangel) on Tumblr) that [became a meme](https://knowyourmeme.com/memes/tbh-autism-creature-yippee). The character belongs to its creator, who has not endorsed AgentPal either.
+Yippee is a character by **@acmeiku** ([princestarangel](https://www.tumblr.com/princestarangel) on Tumblr). He belongs to his creator, who has not endorsed AgentPal either.
