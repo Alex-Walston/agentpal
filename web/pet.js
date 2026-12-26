@@ -30,10 +30,10 @@ const asleep = () => cat.clip === 'sleep' || cat.clip === 'lie';
 // Something to do while an agent works. "Surprise me" picks another one every half minute or so.
 function waiting(dt) {
   taskFor -= dt;
-  const list = WAITS.filter(k => !(still.matches && k === 'chase'));
+  const own = waitsFor(COATS[S.coat].kind), list = own.filter(k => !(still.matches && (k === 'chase' || k === 'hop')));
   if (!CLIPS[cat.clip].wait) taskFor = max(taskFor, 20);   // no quick switch right after it starts
-  if (S.wait !== 'surprise') task = S.wait;
-  else if (!task || taskFor <= 0 && cat.t < .1) { const other = list.filter(k => k !== task); task = other[floor(Math.random() * other.length)]; taskFor = 24 + Math.random() * 14; }
+  if (own.includes(S.wait)) task = S.wait;                 // a choice meant for another animal counts as "Surprise me"
+  else if (!list.includes(task) || taskFor <= 0 && cat.t < .1) { const other = list.filter(k => k !== task); task = other[floor(Math.random() * other.length)]; taskFor = 24 + Math.random() * 14; }
   setClip(task);
 }
 function wakeUp(speed) { setClip('wake', { once: true, speed }); cat.idle = 0; }

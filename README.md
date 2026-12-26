@@ -1,27 +1,68 @@
 # AgentPal
 
-A small animal that sits on your Mac's screen and tells you when your AI agents are done, need your approval or have a question. Works with Claude Code and Codex.
+A small animal that lives on your Mac's screen and tells you when your AI agents are done, need your approval or have a question. It works with Claude Code and Codex.
 
-- **Agent mode:** it stays where you put it and shows a bubble when an agent needs you. Click the bubble to go to that agent's app.
-- **Cursor mode:** it follows your pointer. Clicks pass straight through it.
-- **Customize:** change the animal, fur, eyes and markings, or make your own.
-- **While working:** it types, plays with yarn, chases its tail, kneads or watches a fish while an agent works.
+![Huey, a grey cat with green eyes and white socks, with a bubble that says Claude needs your OK](docs/hero.png)
 
-Everything stays on your Mac. Agents reach the app through a private socket, not the network.
+## What it does
 
-## Build
+![Three cats with bubbles: one asks for approval, one says Claude is done, one has a question from Codex](docs/alerts.png)
 
-Needs macOS 14 or later on Apple silicon, and Apple's Command Line Tools.
+- **Tells you what needs you.** A bubble shows which agent it is and what it wants. Click it to go to that agent's app.
+- **Agent mode:** it stays where you put it. Drag it anywhere.
+- **Cursor mode:** it follows your pointer, and clicks pass straight through it.
+- **Stays on your Mac.** Agents reach the app through a private socket, not the network.
+
+## While your agents work
+
+Each kind of animal keeps busy in its own way. Pick one under **While working**, or leave it on **Surprise me**.
+
+**Cats** play with yarn, chase their tails, knead a cushion and watch the fish.
+
+![A grey cat playing with yarn, chasing its tail, kneading, watching a fish bowl and typing](docs/cat.gif)
+
+**Puppies** bounce a ball, dig, chew a bone and follow a butterfly.
+
+![A puppy bouncing a tennis ball, digging, chewing a bone, watching a butterfly and chasing its tail](docs/puppy.gif)
+
+**Bunnies** eat carrots, hop, grow more carrots and paint eggs.
+
+![A bunny eating a carrot, hopping, growing a carrot, painting an egg and typing](docs/bunny.gif)
+
+## Make it yours
+
+![A black cat, a grey cat, a ginger cat, a Siamese cat, a puppy and a bunny](docs/animals.png)
+
+Start from one of these or make your own. Choose the fur, the eyes and the markings, and give it a name.
+
+![The customizer window, with Huey on the left and his colours and markings on the right](docs/customize.png)
+
+## Install
+
+You need a Mac with Apple silicon, macOS 14 or later, and Apple's Command Line Tools (`xcode-select --install`).
 
 ```bash
 ./build.sh
-open build/AgentPal.app
+cp -R build/AgentPal.app /Applications/
+open /Applications/AgentPal.app
 ```
 
-Right-click the animal, or use the menu bar icon, and connect your agents under **Connected agents**. This adds hooks to `~/.claude/settings.json` and `~/.codex/hooks.json`, and turning an agent off removes them again. Codex asks you to approve its hooks before they run.
+Then right-click the animal, or use its menu bar icon, and choose your agents under **Connected agents**. This adds hooks to `~/.claude/settings.json` and `~/.codex/hooks.json`. Turning an agent off removes them again.
 
-## Layout
+Codex only runs hooks you have approved. In the ChatGPT app, go to Settings, then Hooks. In a terminal, type `/hooks`.
 
-- `src/`: the Mac app, in Swift
-- `web/`: the animal and the customizer window. `rig.js` holds the skeleton, the animations and the drawing.
-- `hook.c`: the small command that agents run to pass an event on
+## What's in here
+
+| | |
+|---|---|
+| `src/` | The Mac app, in Swift |
+| `web/rig.js` | The animals: skeleton, animations and drawing |
+| `web/pet.*` | How the animal behaves on your screen |
+| `web/studio.*` | The customizer |
+| `hook.c` | The small command your agents run to pass an event on |
+
+## Credit
+
+AgentPal was inspired by **[Cat cursor](https://www.catcursor.space/)** by **Bitan** ([@bitan_builds](https://x.com/bitan_builds)). The idea of a little cat that follows your pointer, and many of its moves, started there. If you like this, [try the original](https://cat-cursor-xi.vercel.app/) or [buy Bitan a coffee](https://buymeacoffee.com/bitanpaul).
+
+The Cat cursor name, app and artwork belong to Bitan. AgentPal is a separate project with its own code and drawings, and Bitan has not endorsed it.

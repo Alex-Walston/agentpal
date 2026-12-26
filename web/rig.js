@@ -65,7 +65,8 @@ const BASE = {
   roll: 0, pit: 0, yaw: 0, lift: 0, sq: 1, br: 0, ear: 0,
   eye: 1, happy: 0, dizzy: 0, mouth: 0, gx: 0, gy: 0,
   zzz: 0, star: 0, heart: 0, spin: 0, say: 0, buzz: 0,
-  desk: 0, yarn: 0, pad: 0, bowl: 0,                    // things to do while waiting: laptop, ball of yarn, cushion, fish bowl
+  desk: 0, yarn: 0, pad: 0, bowl: 0,                    // things to do while waiting: laptop, ball of yarn, cushion, fish bowl,
+  ball: 0, dirt: 0, bone: 0, fly: 0, carrot: 0, plant: 0, egg: 0,      // tennis ball, digging, bone, butterfly, carrot, seedling, painted egg
 };
 const KEYS = Object.keys(BASE);
 const pose = (...p) => Object.assign({}, BASE, ...p);
@@ -104,6 +105,10 @@ function swipe(t, k) {
   return keyed(t, [[0, STAND], [.34, up], [.54, hit], [.7, hit], [1, STAND]]);
 }
 
+// Where the butterfly is (side, height) and how far the seedling has come: the pose and the drawing both need to know.
+const FLY = t => { const a = t * TAU; return [.66 * cos(a), .86 + .72 * sin(a) ** 2 + .05 * sin(a * 7)]; };
+const GROW = t => ({ leaf: ease(clamp(t / .66, 0, 1)) * (t > .97 ? (1 - t) / .03 : 1), up: t > .97 ? (1 - t) / .03 : ease(clamp((t - .7) / .08, 0, 1)) });
+
 // Each clip maps 0..1 to a pose. `n` is its frame count, `s` its length in seconds.
 const CLIPS = {
   idle:    { name: 'Idle', n: 32, s: 3.6, loop: 1, f(t) { const a = t * TAU, p = pose(); p.br = .01 * sin(a); p.dz += .012 * sin(a - .5); p.ts = 18 * sin(a); p.tw = 26 * sin(a - .9); p.eye = min(blink(t, .3), blink(t, .8)); p.ear = max(0, sin(a * 4)) * (t > .55 && t < .7 ? 1 : 0); return p; } },
@@ -111,26 +116,50 @@ const CLIPS = {
   run:     { name: 'Run', n: 12, s: .42, loop: 1, f(t) { const a = t * TAU, p = pose({ dx: .5, dz: .74, ta: 18, tc: 25 }); step(p, 'a', .3, a, .3, .2); step(p, 'b', .3, a + .7, .3, .2); step(p, 'm', -.26, a + PI, .3, .2); step(p, 'n', -.26, a + PI + .6, .3, .2); p.lift = .07 * (1 + sin(a - .6)) / 2; p.hz += .05 * sin(a); p.cz -= .05 * sin(a); p.dz -= .03 * sin(a); p.tc = 25 + 22 * sin(a); return p; } },
   sit:     { name: 'Sit', n: 32, s: 4, loop: 1, f(t) { const a = t * TAU, p = pose(SIT); p.br = .012 * sin(a * 2); p.hy = 20 * sin(a); p.hr = 5 * sin(a + .6); p.tw = 16 * sin(a * 2); p.eye = min(blink(t, .22), blink(t, .72)); return p; } },
   loading: { name: 'Loading', n: 32, s: 3, loop: 1, wait: 1, fps: 12, f(t) { const a = t * TAU, p = pose(SIT, { spin: 1, hp: -14 }); p.hy = 14 * cos(a * 2); p.hr = 7 * sin(a * 2); p.gx = .8 * cos(a * 2); p.gy = -.8; p.tw = 12 * sin(a * 2); return p; } },
-  // More ways to wait. `aim` is the way it likes to face, `fps` how often it needs drawing.
+  // More ways to wait. `only` says which kinds of animal do it, `aim` is the way it likes to face, `fps` how often it needs drawing.
   typing:  { name: 'Laptop', n: 32, s: 2.4, loop: 1, wait: 1, fps: 20, aim: 44, f(t) {
     const p = pose(SIT, { desk: 1, cx: .12, cz: .47, dx: .27, dz: .85, hp: 16, gx: .5, gy: .6, ax: .47, bx: .47, ay: .09, by: -.09 }), on = t < .42 || t > .55 && t < .9, k = t * TAU * 8;
     p.az = .05 + (on ? .09 * max(0, sin(k)) : 0); p.bz = .05 + (on ? .09 * max(0, -sin(k)) : 0); p.dz += on ? .008 * sin(k) : 0;
     p.hr = 4 * sin(t * TAU); p.eye = blink(t, .48, .03); p.tw = 14 * sin(t * TAU); return p; } },
-  yarn:    { name: 'Yarn ball', n: 32, s: 2.2, loop: 1, wait: 1, fps: 24, f(t) {
+  yarn:    { name: 'Yarn ball', n: 32, s: 2.2, loop: 1, wait: 1, only: ['cat'], fps: 24, f(t) {
     const a = t * TAU, c = cos(a), p = pose(SIT, { yarn: 1, cx: .11, cz: .45, dx: .26, dz: .83, hp: 16 }), hitA = max(0, c) ** 5, hitB = max(0, -c) ** 5;
     p.ax += .24 * hitA; p.ay += .15 * hitA; p.az = .16 * hitA; p.bx += .24 * hitB; p.by -= .15 * hitB; p.bz = .16 * hitB;
     p.hy = 26 * c; p.hr = -7 * c; p.dy = .05 * c; p.gx = -.9 * c; p.gy = .8; p.tw = 24 * sin(a); return p; } },
-  chase:   { name: 'Tail chase', n: 48, s: 4.2, loop: 1, wait: 1, fps: 30, f(t) {
+  chase:   { name: 'Tail chase', n: 48, s: 4.2, loop: 1, wait: 1, only: ['cat', 'pup'], fps: 30, f(t) {
     const go = .62, q = min(1, t / go), e = ease(clamp(min(q / .12, (1 - q) / .12), 0, 1)), run = pose({ dx: .24, dy: .2, dz: .7, hy: 62, hp: 14, cx: .16, ta: 14, tc: 14, ts: 48, tw: 50, gx: .6, gy: .5 });
     const p = mix(pose({ hr: 10 * sin((t - go) * 14), eye: blink(t, .82) }), run, t < go ? e : 0), w = walkAt(q * 6 % 1);
     if (t < go) for (const k of ['ax', 'az', 'bx', 'bz', 'mx', 'mz', 'nx', 'nz']) p[k] += (w[k] - BASE[k]) * e;
     p.yaw = 720 * ease(q); if (t >= go) { p.ts = 20 * sin(t * 30); p.dz -= .03; } return p; } },
-  knead:   { name: 'Kneading', n: 32, s: 2, loop: 1, wait: 1, fps: 15, f(t) {
+  knead:   { name: 'Kneading', n: 32, s: 2, loop: 1, wait: 1, only: ['cat'], fps: 15, f(t) {
     const a = t * TAU, k = sin(a), p = pose(SIT, { pad: 1, cx: .12, cz: .42, dx: .24, dz: .79, hp: 8, happy: 1, ax: .37, bx: .37, ay: .13, by: -.13 });
     p.az = .13 + .07 * k; p.bz = .13 - .07 * k; p.hr = 7 * k; p.dy = .025 * k; p.roll = 1.6 * k; p.tw = 14 * sin(a); return p; } },
-  fish:    { name: 'Fish bowl', n: 40, s: 3.6, loop: 1, wait: 1, fps: 15, aim: 38, f(t) {
+  fish:    { name: 'Fish bowl', n: 40, s: 3.6, loop: 1, wait: 1, only: ['cat'], fps: 15, aim: 38, f(t) {
     const a = t * TAU, tap = max(0, sin((t - .62) / .26 * PI)) * (t > .62 && t < .88 ? 1 : 0), p = pose(SIT, { bowl: 1, cx: .11, dx: .25, dz: .85, hp: 14 });
     p.gx = .3 + .6 * cos(a * 2); p.gy = .5 + .3 * sin(a * 2); p.hy = 6 * sin(a * 2); p.hp += 4 * sin(a * 2); p.az = .4 * tap; p.ax += .3 * tap; p.tw = 26 * sin(a); p.ear = max(0, sin(a * 2)) * .6; p.eye = blink(t, .5, .025); return p; } },
+  // Puppies
+  ball:    { name: 'Tennis ball', n: 32, s: 1.5, loop: 1, wait: 1, only: ['pup'], fps: 30, aim: 40, f(t) {
+    const h = 1 - (2 * t - 1) ** 2, p = pose(SIT, { ball: 1, cx: .1, dx: .24 }), pop = max(0, 1 - abs(t - .5) / .14);
+    p.hp = 20 - 34 * h; p.gx = .5; p.gy = .8 - 1.5 * h; p.dz += .03 * h + .05 * pop; p.dx += .05 * pop; p.mouth = pop > .3 ? .5 : 0; p.tw = 34 * sin(t * TAU * 3); return p; } },
+  dig:     { name: 'Digging', n: 24, s: .9, loop: 1, wait: 1, only: ['pup'], fps: 30, aim: 34, f(t) {
+    const a = t * TAU * 2, p = pose({ dirt: 1, hx: -.27, hz: .5, cx: .2, cz: .34, dx: .42, dz: .56, hp: 26, gx: .4, gy: .8, ta: 84, tc: 20 });
+    p.ax = .46 + .15 * cos(a); p.az = .02 + .13 * max(0, sin(a)); p.bx = .46 - .15 * cos(a); p.bz = .02 + .13 * max(0, -sin(a)); p.ay = .1; p.by = -.1;
+    p.hz += .012 * sin(a * 2); p.dz += .02 * sin(a * 2 + 1); p.hr = 4 * sin(a); p.ts = 30 * sin(a); return p; } },
+  bone:    { name: 'Bone', n: 32, s: 2.4, loop: 1, wait: 1, only: ['pup'], fps: 15, f(t) {
+    const a = t * TAU, g = sin(a * 4), p = pose(LOAF, { bone: 1, dx: .34, dz: .52, hp: 14, ax: .42, bx: .42, ay: .17, by: -.17, az: .05, bz: .05, tw: 40 });
+    p.hr = 9 * sin(a) + 3 * g; p.hp += 5 * g; p.dz += .012 * g; p.happy = t > .5 ? 1 : 0; p.ts = 25 + 22 * sin(a * 3); return p; } },
+  flutter: { name: 'Butterfly', n: 48, s: 4, loop: 1, wait: 1, only: ['pup'], fps: 24, f(t) {
+    const [y, z] = FLY(t), p = pose(SIT, { fly: 1 }); p.hy = 34 * y; p.hp = -24 * (z - .95) - 4; p.hr = -8 * y; p.gx = -.9 * y; p.gy = -.9 * (z - .8); p.ear = max(0, sin(t * TAU * 3)) * .6; p.tw = 30 * sin(t * TAU * 4); return p; } },
+  // Bunnies
+  carrot:  { name: 'Carrot', n: 48, s: 4, loop: 1, wait: 1, only: ['bunny'], fps: 20, f(t) {
+    const chew = sin(t * TAU * 9), eat = t < .86, up = eat ? min(1, t / .06) : 0, p = pose(SIT, { carrot: 1, cx: .05, dx: .18, ax: .16 + .16 * up, bx: .16 + .16 * up, az: .36 * up, bz: .36 * up, ay: .07, by: -.07, hp: 6 * up });
+    p.dz += .012 * chew; p.hp += 2.5 * chew; p.happy = eat ? 0 : 1; p.eye = blink(t, .4); p.ear = max(0, chew) * .35; return p; } },
+  hop:     { name: 'Hopping', n: 40, s: 2.4, loop: 1, wait: 1, only: ['bunny'], fps: 30, f(t) {
+    const q = t * 3 % 1, air = clamp((q - .22) / .6, 0, 1), up = 4 * air * (1 - air), p = pose({ dz: .84 }), low = q < .22 ? sin(q / .22 * PI) : q > .82 ? sin((q - .82) / .18 * PI) : 0;
+    p.lift = .3 * up; p.sq = 1 - .13 * low; p.mx += .1 * up; p.nx += .1 * up; p.ax -= .06 * up; p.bx -= .06 * up; p.mz = p.nz = .06 * up; p.az = p.bz = .1 * up; p.ear = up; p.hp = -8 * up + 6 * low; p.yaw = t > 1 / 3 && t < 2 / 3 ? 360 * ease(air) : 0; p.happy = up > .25 ? 1 : 0; return p; } },
+  plant:   { name: 'Growing a carrot', n: 48, s: 5, loop: 1, wait: 1, only: ['bunny'], fps: 15, aim: 40, f(t) {
+    const g = GROW(t), p = pose(SIT, { plant: 1, cx: .1, dx: .24, dz: .87, hp: 18 - 14 * g.up, gx: .5, gy: .7 - .7 * g.up }); p.hr = 5 * sin(t * TAU * 2); p.happy = g.up > .5 ? 1 : 0; p.ear = g.up * abs(sin(t * 40)); p.dz += .03 * g.up; p.eye = blink(t, .3, .02); return p; } },
+  egg:     { name: 'Painting an egg', n: 48, s: 5, loop: 1, wait: 1, only: ['bunny'], fps: 20, aim: 42, f(t) {
+    const on = t < .8, k = on ? sin(t / .8 * TAU * 6) : 0, p = pose(SIT, { egg: 1, cx: .11, dx: .24, dz: .86, hp: 14, gx: .5, gy: .4, ax: .38, ay: .06 }); p.az = on ? .3 - .16 * (t / .8) + .035 * k : .02; p.ax = on ? .42 + .02 * k : .16; p.hr = 4 * k; p.hp -= on ? 0 : 8; p.happy = t > .84 ? 1 : 0; return p; } },
   lie:     { name: 'Lie down', n: 28, s: 1.9, f: t => keyed(t, [[0, STAND], [.28, SIT], [.6, LOAF], [.72, pose(LOAF, { eye: .4 })], [1, CURL]]) },
   sleep:   { name: 'Sleep', n: 32, s: 3.8, loop: 1, f(t) { const a = t * TAU, p = pose(CURL, { zzz: 1 }); p.br = .009 * (1 - cos(a)); return p; } },   // breathing and nothing else
   wake:    { name: 'Wake up', n: 40, s: 2.6, f: t => keyed(t, [[0, CURL], [.18, pose(LOAF, { eye: .3 })], [.28, pose(LOAF, { eye: 1, hr: 10 })], [.34, pose(LOAF, { eye: .1 })], [.4, pose(LOAF)], [.6, pose(BOW, { mouth: .9 })], [.76, pose(BOW)], [1, STAND]]) },
@@ -152,7 +181,7 @@ const CLIPS = {
 // The tail sweeps to whichever side of the screen is behind the animal.
 const posed = (name, t, yaw) => { const p = CLIPS[name].f(t); if (cos(yaw * RAD) > .01) p.sweep *= -1; return p; };
 // Ways to pass the time while an agent works, and where in "lie down" to begin: a sitting animal has no need to stand up first.
-const WAITS = Object.keys(CLIPS).filter(k => CLIPS[k].wait);
+const waitsFor = kind => Object.keys(CLIPS).filter(k => CLIPS[k].wait && (!CLIPS[k].only || CLIPS[k].only.includes(kind)));
 const lieFrom = clip => clip === 'sit' || CLIPS[clip].wait ? .28 : 0;
 const frameTime = (clip, i) => clip.loop ? i / clip.n : i / (clip.n - 1);
 
@@ -361,6 +390,13 @@ function propsBehind(c, p, S, t, ink) {
     shape(c, S, [[x0, -w, z], [x0, w, z], [x1, w, z], [x1, -w, z]]); c.fillStyle = '#c3c8d4'; c.fill();
     shape(c, S, [[x0 + .08, -w + .04, z], [x0 + .08, w - .04, z], [x1 - .05, w - .04, z], [x1 - .05, -w + .04, z]]); c.fillStyle = '#6d7384'; c.fill();
   }
+  if (p.dirt > .05) {                              // a hole, with what came out of it heaped behind
+    const h = flat(S.pt(.62, 0, 0)); c.beginPath(); c.ellipse(h[0], h[1] + .01, .3 * p.dirt, .13 * p.dirt, 0, 0, TAU); ringed(c, '#a8764a'); c.beginPath(); c.ellipse(h[0], h[1] + .02, .21 * p.dirt, .08 * p.dirt, 0, 0, TAU); c.fillStyle = '#5b3a22'; c.fill();
+    for (let i = 0; i < 7; i++) {                  // clods flying out behind
+      const q = (t * 2 + i / 7) % 1, side = (i % 3 - 1) * .16, v = flat(S.pt(-.3 - (.62 + .12 * (i % 2)) * q, side + side * q, .16 + 1.9 * q * (1 - q) * (.7 + .14 * (i % 3)))), z = (.036 + .012 * (i % 3)) * p.dirt * min(1, (1 - q) * 5);
+      oval(c, v[0], v[1], z + .026, z + .026, '#fff'); oval(c, v[0], v[1], z, z, i % 2 ? '#7a4f2e' : '#a8764a');
+    }
+  }
   if (p.pad > .05) {                               // a cushion that gives under each paw
     const m = flat(S.pt(.36, 0, .05)), k = p.pad, l = flat(S.pt(.36, .2, 0)), d = Math.sign(l[0] - m[0]) || 1, A = (p.az - .13) * d, x = m[0], y = m[1];
     c.beginPath(); c.moveTo(x - .5 * k, y + .02); c.bezierCurveTo(x - .5 * k, y - .17 - A, x - .16, y - .13 + A * .6, x, y - .1); c.bezierCurveTo(x + .16, y - .13 - A * .6, x + .5 * k, y - .17 + A, x + .5 * k, y + .02);
@@ -368,7 +404,43 @@ function propsBehind(c, p, S, t, ink) {
     c.beginPath(); c.moveTo(x - .43 * k, y + .05); c.quadraticCurveTo(x, y + .17, x + .43 * k, y + .05); c.strokeStyle = '#e0657e'; c.lineWidth = .018; c.stroke();
   }
 }
+const carrotShape = (c, len, w) => { c.beginPath(); c.moveTo(-w, 0); c.bezierCurveTo(-w, len * .5, -w * .45, len, 0, len); c.bezierCurveTo(w * .45, len, w, len * .5, w, 0); c.bezierCurveTo(w, -w * .8, -w, -w * .8, -w, 0); c.closePath(); };
+const greens = (c, k, sway = 0) => { c.beginPath(); for (const [a, l] of [[-.62, .17], [0, .23], [.62, .17]]) { const x = sin(a + sway) * l * k, y = -cos(a + sway) * l * k; c.moveTo(0, 0); c.quadraticCurveTo(x * .3 - y * .25, y * .5, x, y); c.quadraticCurveTo(x * .7 + y * .25, y * .5, 0, 0); } c.closePath(); ringed(c, '#3fae5a', .09); };
 function propsFront(c, p, S, t, ink) {
+  if (p.ball > .05) {
+    const h = 1 - (2 * t - 1) ** 2, q = flat(S.pt(.6, 0, .11 + .72 * h)), g = flat(S.pt(.6, 0, 0)), R = .115 * p.ball, sq = h < .06 ? .82 : 1;
+    c.globalAlpha = .35 * (1 - h * .7); oval(c, g[0], g[1] + .02, R * (1.1 - .4 * h), R * .4, ink.ink); c.globalAlpha = 1;
+    c.save(); c.translate(q[0], q[1]); c.scale(1 / sq, sq); c.beginPath(); c.arc(0, 0, R, 0, TAU); ringed(c, '#d3e640'); c.clip(); c.rotate(t * TAU); c.strokeStyle = '#fff'; c.lineWidth = .022; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * R * 1.25, 0, R * .85, 0, TAU); c.stroke(); } c.restore();
+  }
+  if (p.bone > .05) {
+    const a = flat(S.pt(.56, .24, .09)), b = flat(S.pt(.56, -.24, .09)), k = p.bone, tip = .03 * sin(t * TAU); a[1] += tip; b[1] -= tip;
+    const dx = (b[0] - a[0]) || .01, dy = b[1] - a[1], l = hypot(dx, dy), nx = -dy / l * .05, ny = dx / l * .05, ends = [a, b].flatMap(v => [[v[0] + nx, v[1] + ny], [v[0] - nx, v[1] - ny]]);
+    const draw = (w, col) => { c.strokeStyle = c.fillStyle = col; c.lineCap = 'round'; c.lineWidth = .085 * k + w; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); for (const v of ends) { c.beginPath(); c.arc(v[0], v[1], .062 * k + w / 2, 0, TAU); c.fill(); } };
+    draw(.15, '#fff'); draw(.03, '#d9c7a4'); draw(0, '#f6ebd3');
+  }
+  if (p.fly > .05) {
+    const [y, z] = FLY(t), v = flat(S.pt(.34, y, z)), flap = .35 + .65 * abs(sin(t * TAU * 12)), k = p.fly;
+    c.save(); c.translate(v[0], v[1]); c.rotate(.25 * sin(t * TAU * 2)); c.scale(k, k); c.beginPath(); for (const s of [1, -1]) { c.moveTo(0, 0); c.ellipse(s * .085 * flap, -.05, .085 * flap, .075, s * -.5, 0, TAU); c.moveTo(0, 0); c.ellipse(s * .06 * flap, .055, .058 * flap, .052, s * .5, 0, TAU); } ringed(c, '#ff8a2b', .085);
+    for (const s of [1, -1]) oval(c, s * .09 * flap, -.055, .03 * flap, .028, '#ffd447'); c.beginPath(); c.moveTo(0, -.07); c.lineTo(0, .075); c.strokeStyle = '#25101b'; c.lineWidth = .026; c.lineCap = 'round'; c.stroke(); c.restore();
+  }
+  if (p.carrot > .05 && t < .86) {
+    const m = flat(S.onHead(.3, 0, -.17)), full = .4, len = max(.07, full * (1 - floor(t / .86 * 7) / 7.6)) * p.carrot * min(1, t / .05 + .2);
+    c.save(); c.translate(m[0], m[1] + len + .01); c.rotate(PI + .12 * sin(t * TAU * 2)); carrotShape(c, len, .072); ringed(c, '#ff8a2b'); c.save(); c.translate(0, -.045); greens(c, 1.05, .1 * sin(t * TAU * 9)); c.restore(); c.beginPath(); for (const k of [.25, .5, .72]) if (len > .2 || k < .5) { c.moveTo(k === .5 ? .06 : -.06, len * k); c.lineTo(k === .5 ? .02 : -.02, len * k + .01); } c.strokeStyle = '#d9661a'; c.lineWidth = .014; c.stroke(); c.restore();
+    for (let i = 0; i < 3; i++) { const q = (t * 7 + i / 3) % 1; c.globalAlpha = 1 - q; oval(c, m[0] + (i - 1) * .1 * (1 + q), m[1] + .04 + .3 * q * q, .016, .016, '#ff8a2b'); c.globalAlpha = 1; }
+  }
+  if (p.plant > .05) {
+    const g = GROW(t), m = flat(S.pt(.66, 0, 0)), k = p.plant, y = m[1] - .05 - .36 * g.up;
+    if (g.up > .02) { c.save(); c.translate(m[0], y); carrotShape(c, .3, .08); ringed(c, '#ff8a2b'); c.beginPath(); c.moveTo(-.06, .08); c.lineTo(-.015, .09); c.moveTo(.055, .15); c.lineTo(.015, .16); c.strokeStyle = '#d9661a'; c.lineWidth = .014; c.stroke(); c.restore(); }
+    if (g.leaf > .02) { c.save(); c.translate(m[0], y - .03); greens(c, (.25 + .95 * g.leaf) * k, .12 * sin(t * TAU * 3)); c.restore(); }
+    c.beginPath(); c.moveTo(m[0] - .24 * k, m[1] + .05); c.bezierCurveTo(m[0] - .18 * k, m[1] - .13 * k, m[0] + .18 * k, m[1] - .13 * k, m[0] + .24 * k, m[1] + .05); c.bezierCurveTo(m[0] + .12, m[1] + .1, m[0] - .12, m[1] + .1, m[0] - .24 * k, m[1] + .05); c.closePath(); ringed(c, '#8a5a36');
+    if (g.up > .5) for (let i = 0; i < 3; i++) star(c, m[0] + (i - 1) * .24, y - .24 - .07 * (i % 2), .045 * g.up, t * 9 + i, '#ffc93c');
+  }
+  if (p.egg > .05) {
+    const m = flat(S.pt(.62, 0, 0)), k = p.egg * (t < .04 ? t / .04 : t > .96 ? (1 - t) / .04 : 1), x = m[0], y = m[1] - .2 * k, done = clamp(t / .8, 0, 1) * 4;
+    if (k > .05) { c.save(); c.translate(x, y); c.scale(k, k); c.beginPath(); c.moveTo(0, -.27); c.bezierCurveTo(.13, -.27, .2, -.06, .2, .05); c.bezierCurveTo(.2, .17, .11, .23, 0, .23); c.bezierCurveTo(-.11, .23, -.2, .17, -.2, .05); c.bezierCurveTo(-.2, -.06, -.13, -.27, 0, -.27); c.closePath(); ringed(c, '#ffe9c9'); c.clip();
+      [['#ff8fa3', -.13], ['#3350e8', -.03], ['#ffc93c', .07], ['#3fae5a', .16]].forEach(([col, v], i) => { const q = clamp(done - i, 0, 1); if (!q) return; c.beginPath(); for (let j = 0; j <= 16 * q; j++) { const X = -.22 + .0275 * j, Y = v + (j % 4 < 2 ? 0 : .025) * (i % 2 ? 1 : 0) + .02 * cos(X * 7); j ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.strokeStyle = col; c.lineWidth = .056; c.lineCap = c.lineJoin = 'round'; c.stroke(); }); c.restore(); }
+    if (t < .8) { const l = S.legs[0], a = flat(l.toe), i = min(3, floor(done)), X = x + (-.2 + .4 * (done - i)) * .8, Y = y + [-.13, -.03, .07, .16][i]; c.beginPath(); c.moveTo(a[0], a[1] - .02); c.lineTo(X, Y); c.lineCap = 'round'; c.strokeStyle = '#fff'; c.lineWidth = .085; c.stroke(); c.strokeStyle = '#b9854f'; c.lineWidth = .034; c.stroke(); oval(c, X, Y, .034, .034, ['#ff8fa3', '#3350e8', '#ffc93c', '#3fae5a'][i]); }
+  }
   if (p.desk > .05) {
     const w = .27, x = .7, z = .035, tx = x + .12 * p.desk, tz = z + .4 * p.desk, m = (y, k) => [x + (tx - x) * k, y, z + (tz - z) * k];
     shape(c, S, [m(-w, 0), m(w, 0), m(w, 1), m(-w, 1)]); ringed(c, '#d3d7e0'); c.strokeStyle = '#a9afbd'; c.lineWidth = .016; c.stroke();

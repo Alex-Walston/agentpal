@@ -35,8 +35,9 @@ final class MenuBar: NSObject, NSMenuDelegate {
     sub(m, "Animal") { s in for (k, n) in pet.animals { add(s, n, on: pet.coat == k) { self.pet.coat = k } } }
     add(m, "Customize…") { self.customize() }
     sub(m, "While working") { s in
-      add(s, "Surprise me", on: pet.wait == "surprise") { self.pet.wait = "surprise" }; s.addItem(.separator())
-      for (k, n) in Pet.waits { add(s, n, on: pet.wait == k) { self.pet.wait = k } }
+      let own = pet.waits
+      add(s, "Surprise me", on: !own.contains { $0.0 == pet.wait }) { self.pet.wait = "surprise" }; s.addItem(.separator())
+      for (k, n) in own { add(s, n, on: pet.wait == k) { self.pet.wait = k } }
     }
     sub(m, "Size") { s in for (k, n) in [("s", "Small"), ("m", "Medium"), ("l", "Large")] { add(s, n, on: pet.sizeName == k) { self.pet.sizeName = k } } }
     add(m, pet.hidden ? "Show" : "Hide") { self.pet.hidden.toggle() }

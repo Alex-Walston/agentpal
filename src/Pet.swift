@@ -57,7 +57,12 @@ final class Pet: NSObject, WKNavigationDelegate {
     let new = c != coat; looks = list; store.set(c, forKey: "coat"); setup(["looks": list, "coat": c, "quiet": !new])
   }
   var wait: String { get { store.string(forKey: "wait")! } set { store.set(newValue, forKey: "wait"); setup(["wait": newValue]) } }
-  static let waits = [("loading", "Dots"), ("typing", "Laptop"), ("yarn", "Yarn ball"), ("chase", "Tail chase"), ("knead", "Kneading"), ("fish", "Fish bowl")]
+  private static let waits = [("loading", "Dots", ""), ("typing", "Laptop", ""), ("yarn", "Yarn ball", "cat"), ("chase", "Tail chase", "cat pup"), ("knead", "Kneading", "cat"), ("fish", "Fish bowl", "cat"),
+    ("ball", "Tennis ball", "pup"), ("dig", "Digging", "pup"), ("bone", "Bone", "pup"), ("flutter", "Butterfly", "pup"),
+    ("carrot", "Carrot", "bunny"), ("hop", "Hopping", "bunny"), ("plant", "Growing a carrot", "bunny"), ("egg", "Painting an egg", "bunny")]
+  private var kind: String { looks.first { $0["id"] as? String == coat }?["kind"] as? String ?? ["biscuit": "pup", "clover": "bunny"][coat] ?? "cat" }
+  /// What the animal on screen can do while an agent works, as `only` in rig.js has it.
+  var waits: [(String, String)] { let k = kind; return Pet.waits.filter { $0.2.isEmpty || $0.2.split(separator: " ").contains { $0 == k } }.map { ($0.0, $0.1) } }
   var sizeName: String { get { store.string(forKey: "size")! } set { store.set(newValue, forKey: "size"); setup(["size": newValue]) } }
   var hidden: Bool { get { store.bool(forKey: "hidden") } set { store.set(newValue, forKey: "hidden"); newValue ? panel.orderOut(nil) : panel.orderFrontRegardless(); link?.isPaused = newValue; last = 0; busy = false; watchMouse() } }
   private var home: [Double] {
