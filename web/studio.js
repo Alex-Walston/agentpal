@@ -44,7 +44,7 @@ function become(kind) {
   edit(patch);
 }
 swatches('eye', EYE); swatches('extra', EXTRA);
-for (const k in KINDS) $('kind').append(new Option(KINDS[k].name, k));
+for (const k in KINDS) if (!KINDS[k].fixed) $('kind').append(new Option(KINDS[k].name, k));
 $('kind').onchange = e => become(e.target.value);
 for (const [k, n] of Object.entries(MARKS)) { const s = el(`<label class="pill"><input type="checkbox" value="${k}"><span>${n}</span></label>`); s.firstChild.onchange = e => edit({ [k]: e.target.checked ? 1 : 0 }); $('marks').append(s); }
 for (const [k, n] of POSES) { const b = el(`<button type="button" value="${k}">${n}</button>`); b.onclick = () => { act.clip = k; act.t = 0; act.wait = 0; poses(); }; $('poses').append(b); }
@@ -60,7 +60,7 @@ function addNew() {
 }
 
 function paint() {
-  const o = look(coat), box = $('animals'), ids = Object.keys(COATS);
+  const o = look(coat), box = $('animals'), ids = Object.keys(COATS).filter(id => !KINDS[COATS[id].kind].fixed);
   if (box.dataset.ids !== ids.join()) {
     box.dataset.ids = ids.join(); box.replaceChildren(...ids.map(id => { const b = el('<button type="button"><canvas width="132" height="132"></canvas><span></span></button>'); b.value = id; b.onclick = () => choose(id); return b; }));
     const n = el('<button type="button"><i></i><span>New</span></button>'); n.onclick = addNew; box.append(n);
@@ -112,7 +112,7 @@ $('view').onpointermove = e => { if (act.drag) act.yaw = act.drag[1] - (e.client
 $('view').onpointerup = $('view').onpointercancel = () => { act.drag = null; };
 $('view').onkeydown = e => { const d = { ArrowLeft: 15, ArrowRight: -15 }[e.key]; if (d) { act.yaw += d; e.preventDefault(); } };
 
-globalThis.begin = o => { looks = o.looks || []; useLooks(looks); coat = COATS[o.coat] ? o.coat : 'smoke'; poses(); paint(); requestAnimationFrame(frame); };
+globalThis.begin = o => { looks = o.looks || []; useLooks(looks); coat = COATS[o.coat] && !KINDS[COATS[o.coat].kind].fixed ? o.coat : 'smoke'; poses(); paint(); requestAnimationFrame(frame); };
 globalThis.now = () => ({ looks, coat });
 if (!globalThis.webkit?.messageHandlers?.studio) begin({});
 }

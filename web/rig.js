@@ -36,10 +36,12 @@ const BODY = {
     ear: [-.03, .2, .17, -.04, .275, .27, .07, .085, .03, 0, 1, -1], tail: { n: 1, sl: .05, r: [.05, .02], k: .05, back: .3, up: -.08 }, eye: { ...DOT, at: [.25, .15, .03], r: 1.12, shine: 1 }, nose: [.315, -.035, .026, .02], out: -.06, icon: [24, 36], top: 1.12, low: .9, hit: [.5, 1.05], word: 'Eek!' },
   bird: { ...CAT, family: 'bird', z: .31, legs: .5, long: .3, level: .3, tilt: .12, neck: .7, reach: .5, wide: .5, swell: .3, hip: .235, chest: .225, throat: [.21, .2], skull: [.03, .25, .12], beak: 1, ear: null, tail: { n: 4, sl: .085, r: [.1, .05], k: .05, lock: [-24, 0], back: .14, up: -.02 },
     belly: [.1, .5, .76, 0], eye: { look: 'dot', at: [.155, .178, .045], n: [.68, .72, .12], r: 1, shine: 1 }, mouth: null, out: -.08, icon: [24, 40], top: 1.3, low: .95, hit: [.5, 1.2], word: 'Tweet!' },
-  gator: { ...CAT, family: 'gator', z: .18, legs: .42, long: 1.25, neck: .46, reach: 1, wide: 1.55, limb: .88, swell: .3, hip: .205, chest: .19, belly: [-.5, .5, .6, 1], throat: [.185, .175], skull: [.08, .165, .1], jaws: [.1, .54], lump: [.03, .115, .15, .08], ear: null, tail: { n: 12, sl: .085, r: [.155, .13], k: .1, lock: [-10, 10], back: .06, up: -.02 },
+  gator: { ...CAT, family: 'gator', z: .18, legs: .42, long: 1.25, neck: .46, reach: 1, wide: 1.55, limb: .88, swell: .3, hip: .205, chest: .19, belly: [-.5, .5, .6, 1], throat: [.185, .175], skull: [.08, .165, .1], jaws: [.1, .54], arm: .16, lump: [.03, .115, .15, .08], ear: null, tail: { n: 12, sl: .085, r: [.155, .13], k: .1, lock: [-10, 10], back: .06, up: -.02 },
     eye: { look: 'slit', at: [.098, .122, .175], n: [.82, .36, .42], r: .66 }, mouth: null, out: .36, icon: [17, 40], top: .92, low: .72, hit: [.75, .85], view: .84, word: 'Chomp!' },
   gecko: { ...CAT, family: 'gecko', z: .16, legs: .4, long: 1.05, neck: .56, reach: .95, wide: 1.6, limb: .68, swell: .2, toes: 1, hip: .15, chest: .145, belly: [-.5, .5, .6, 1], throat: [.135, .145], skull: [.08, .18, .1], snout: [.1, .22, -.03, .155, .125, .08], lump: [.05, .15, .09, .1], ear: null, tail: { n: 11, sl: .076, r: [.1, .08], k: .06, lock: [-5, 22], back: .08, up: 0 },
     eye: { look: 'slit', at: [.118, .205, .12], n: [.66, .72, .22], r: .95 }, mouth: null, out: .08, icon: [22, 38], top: .95, low: .72, hit: [.62, .85], view: .92, word: 'Chirp!' },
+  yippee: { ...CAT, family: 'yippee', z: .25, legs: .6, long: .82, neck: 1.02, reach: .7, wide: .95, limb: .84, swell: .3, hip: .185, chest: .175, throat: [.15, .17], skull: [.13, .37, .1], point: 1, stands: 1, arm: .26, ear: null, tail: { n: 1, sl: .01, r: [.06, 0], k: .04, back: -.06, up: 0 },
+    eye: { look: 'big', at: [.335, .19, .055], n: [.93, .36, .04], r: 1.8 }, mouth: [.385, -.12], line: 1, out: .1, over: .62, turn: 34, icon: [23, 27], top: 1.36, low: .95, hit: [.6, 1.3], cheer: 'cheer', word: 'Yippee!' },
 };
 // What the customizer offers for each kind. marks: its options, on: the ones it starts with, mark: colour of its markings, extra: one more colour, for a thing it wears or has.
 const PLAIN = ['socks', 'chin', 'chest', 'tip', 'stripes'];
@@ -56,6 +58,7 @@ const KINDS = {
   bird:      { name: 'Bird', marks: ['belly', 'crest', 'wingbars', 'cheekdots'], on: ['belly', 'cheekdots'], mark: '#fdf6e3', extra: ['Wing colour', '#2f7fd6'] },
   gator:     { name: 'Alligator', marks: ['belly', 'teeth', 'ridges', 'bands', 'shades'], on: ['belly', 'teeth', 'ridges'], mark: '#e6e2a4', extra: ['Spike colour', '#3f7a3a', 'ridges'] },
   gecko:     { name: 'Gecko', marks: ['spots', 'bands', 'fat', 'smile', 'belly'], on: ['spots', 'bands', 'smile'], mark: '#7b4a26' },
+  yippee:    { name: 'Yippee', marks: [], fixed: 1 },    // fixed: it comes as it is, so the customizer leaves it out
 };
 
 // eye: the ring. pupil: inside it. lid: the stroke for closed, happy and dizzy eyes.
@@ -68,6 +71,7 @@ const COATS = {
   pug: null, husky: null, corgi: null, dalmatian: null, dachshund: null,
   clover: { name: 'Bunny',       kind: 'bunny', base: '#b79a86', line: '#8f7463', eye: '#2a1c18', pupil: '#2a1c18', lid: '#2a1c18' },
   hamster: null, bird: null, gator: null, gecko: null,
+  yippee: { name: 'Yippee',      kind: 'yippee', base: '#fbf9fb', line: '#17151c', eye: '#17151c', pupil: '#17151c', lid: '#17151c', outline: '#17151c' },   // drawn with a dark line around it
 };
 // A made-to-order coat: pick a fur and eye colour and some markings, and the rest is worked out.
 // o: { name, kind, fur, eye, mark, extra, and any of the marks its kind has in KINDS }
@@ -112,6 +116,7 @@ const LOOKS = {
   bird:    { name: 'Bird',        kind: 'bird',  fur: '#57b4ff', eye: '#17151c' },
   gator:   { name: 'Alligator',   kind: 'gator', fur: '#6fae54', eye: '#ffd447' },
   gecko:   { name: 'Gecko',       kind: 'gecko', fur: '#f0c04e', eye: '#e8862e' },
+  yippee:  { name: 'Yippee',      kind: 'yippee', fur: '#fbf9fb', eye: '#17151c' },
 };
 for (const k in LOOKS) for (const m of KINDS[LOOKS[k].kind].on || []) LOOKS[k][m] ??= 1;
 for (const k in COATS) COATS[k] ??= makeCoat(LOOKS[k]);
@@ -137,7 +142,7 @@ const BASE = {
   desk: 0, yarn: 0, pad: 0, bowl: 0,                    // things to do while waiting: laptop, ball of yarn, cushion, fish bowl,
   ball: 0, dirt: 0, bone: 0, fly: 0, carrot: 0, plant: 0, egg: 0,      // tennis ball, digging, bone, butterfly, carrot, seedling, painted egg
   donut: 0, snot: 0, moon: 0, snow: 0, notes: 0, disc: 0, hydrant: 0, soap: 0, bun: 0, links: 0, wheel: 0, seeds: 0, orb: 0,   // the rest are in zoo.js
-  swing: 0, bath: 0, pond: 0, wren: 0, balloon: 0, duck: 0, gnat: 0, wall: 0, leaf: 0, lick: 0,
+  swing: 0, bath: 0, pond: 0, wren: 0, balloon: 0, duck: 0, gnat: 0, wall: 0, leaf: 0, lick: 0, party: 0, bouncer: 0, disco: 0, cake: 0,
 };
 const KEYS = Object.keys(BASE), SHOWN = KEYS.slice(KEYS.indexOf('zzz'));   // SHOWN: everything drawn around the animal
 const pose = (...p) => Object.assign({}, BASE, ...p);
@@ -340,6 +345,7 @@ const facing = n => n[1] * CZ + n[2] * CY;     // above 0 when a surface looks a
 // The same pose for a body with other proportions.
 function fit(p, B) {
   if (!B.legs) return p;
+  if (B.stands) { const q = clamp((p.cz - p.hz) * 5, 0, 1) * clamp((.64 - p.cz) * 9, 0, 1); if (q) p = { ...p, hz: p.hz + (.48 - p.hz) * q, hx: p.hx - .14 * q, mx: p.mx - .34 * q, nx: p.nx - .34 * q, my: p.my - .02 * q, ny: p.ny + .02 * q, ax: p.ax + .06 * q, bx: p.bx + .06 * q, ay: p.ay + .05 * q, by: p.by - .05 * q }; }   // never sits, it only ever stands there
   const o = { ...p }, hi = .35 + .65 * B.legs, up = v => B.z + max(0, v - .22) * B.legs + min(0, v - .22);
   o.hz = up(p.hz); o.cz = B.level ? o.hz + B.tilt + (p.cz - p.hz) * B.level : up(p.cz); o.hx = p.hx * B.long; o.cx = p.cx * B.long;
   o.dz = max(B.skull[1] + .02, o.cz + (p.dz - p.cz) * B.neck); o.dx = o.cx + (p.dx - p.cx) * B.reach;
@@ -382,6 +388,36 @@ function skeleton(p0, yaw, coat) {
   return { B, pt, at: (a, b, c) => pt(a + B.out, b, c), hipR: B.hip + clamp(.49 - p0.hz, 0, .24) * .29 * (B.swell ?? 1) + p.br, chestR: B.chest + p.br, wing: [p0.az, p0.bz], hip, chest, H, F, L, U, legs, tail, ears, onHead, side: dir(0, 1, 0), fore: dir(1, 0, 0), up: dir(0, 0, 1) };
 }
 
+// Reaching for a spot on the screen, (X, Y) from its feet. Gives the pose at full stretch, the way to face, and the hop it takes when its paw is too short.
+const LUNGE = pose({ hz: .47, cx: .27, cz: .43, dx: .5, dz: .77, ta: 75 }), TIPTOE = pose({ hx: -.18, hz: .37, cx: .02, cz: .72, dx: .13, dz: 1.06, ax: .22, az: .46, ay: .1, bx: .22, bz: .46, by: -.1, mx: -.14, nx: -.14, my: .17, ny: -.17, ta: 15, tc: 60 });
+function grab(coat, X, Y, paws) {
+  const B = BODY[coat.kind], small = B.legs ? .35 + .65 * B.legs : 1, wide = B.legs ? B.wide : 1, near = .3;
+  const high = clamp((near * CY - Y) / CZ, .06, 1.9), depth = clamp((Y + high * CZ) / CY, near, 1.4), yaw = B.beak ? 90 + clamp(-26 * X, -26, 26) : atan2(depth, X) / RAD;
+  const e = ease(clamp((high - .5 * small) / .55, 0, 1)), p = mix(LUNGE, TIPTOE, e), lean = .14 * min(1, abs(X));
+  p.cx += lean; p.dx += lean * 1.3; p.ear = .5; p.mouth = B.jaws ? .7 : 0; if (B.legs < .5 && B.long > 1) p.pit = -30 * e;
+  if (B.beak) { const w = clamp((high - .45) / .9, .64, 1), k = X < 0 ? 'a' : 'b', s = X < 0 ? 1 : -1; for (const q of paws.length > 1 ? 'ab' : k) p[q + 'z'] = .16 + .7 * w; p.roll = -s * 14 * (1 - e); p.hr = -6 * s; }
+  let S = skeleton(p, yaw, coat); p.lift = -min(S.legs[2].ankle[2], S.legs[3].ankle[2]) + .085 * (B.limb || 1);
+  p.hp = -clamp(atan2(high - S.H[2], max(.3, hypot(X, depth) - .2)) / RAD * .6, -24, 34);
+  if (!B.beak) {
+    const o = fit(p, B), a = yaw * RAD, b = p.pit * RAD, P = B.legs ? B.z + .135 * B.legs + .06 : .42, x = X * cos(a) + depth * sin(a), l = depth * cos(a) - X * sin(a), z = high - P - p.lift, wideUp = e * max(0, sin(a)) ** 1.5, at = [x * cos(b) - z * sin(b), l, x * sin(b) + z * cos(b) + P];
+    for (const k of paws) {
+      const s = k === 'a' ? 1 : -1, from = [o.cx + .03, s * .13 * (B.legs ? .4 + .6 * wide : 1), o.cz - .06], to = [at[0], at[1] + s * ((paws.length > 1 ? .1 : .03) + .66 * wideUp), at[2]], far = hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) || 1, v = lerp3(from, to, min(1, (max(.46, .74 * small) + (B.arm || B.chest - .17) + .24 * wideUp) / far));
+      p[k + 'x'] += (v[0] - o[k + 'x']) / (B.legs ? .5 + .5 * small : 1); p[k + 'y'] = v[1] / wide; p[k + 'z'] = (v[2] - .085 * (B.limb || 1)) / small;
+    }
+  }
+  S = skeleton(p, yaw, coat); const tips = [...paws].map(k => flat(B.beak ? wingAt(S, X < 0 ? 0 : 1).tip : lerp3(S.legs[k === 'a' ? 0 : 1].ankle, S.legs[k === 'a' ? 0 : 1].toe, .5))), n = tips.length, dx = X - tips.reduce((q, v) => q + v[0], 0) / n, dy = Y - tips.reduce((q, v) => q + v[1], 0) / n;
+  return { p, yaw, paws, dx: clamp(dx, -1, 1), dy: clamp(dy, 0, .8), up: clamp(-dy / CZ, 0, 1) };
+}
+// ...and the whole movement: out fast, two pats, and back. Gives the pose and how far along the hop it is.
+function reaching(t, g, calm) {
+  const e = ease(clamp(t / .2, 0, 1)) * (1 - ease(clamp((t - .62) / .38, 0, 1))), hop = calm ? 0 : sin(PI * clamp(t / .66, 0, 1)) ** .6, tap = t > .26 && t < .62 ? abs(sin((t - .26) / .36 * TAU)) : 0, p = mix(STAND, g.p, e);
+  for (const k of g.paws) p[k + 'z'] -= .09 * tap; p.lift += (g.up + .12 * abs(g.dx)) * hop; p.sq = 1 - .09 * max(0, 1 - abs(t - .7) / .08) * min(1, g.up * 3); return { p, hop };
+}
+
+const wingAt = (S, i) => {                         // wings: folded along the back, or as high as a paw would be
+  const w = clamp((S.wing[i] - .16) / .7, 0, 1), side = i % 2 ? -1 : 1;
+  return { root: add(add(S.chest, S.side, .15 * side), S.up, .02), tip: lerp3(add(add(add(S.hip, S.fore, -.24), S.side, .2 * side), S.up, -.06), add(add(add(S.chest, S.fore, -.08), S.side, .66 * side), S.up, .08 + .5 * w), min(1, w * 1.6)) };
+};
 function prim(a, b, ra, rb, k) { return { a: flat(a), b: flat(b), ra, rb, k, a3: a, b3: b }; }
 
 function bodyGroups(p, S, coat) {
@@ -393,8 +429,8 @@ function bodyGroups(p, S, coat) {
   out.push({ id: 'torso', at: order(along(.5)), prims: [...torso, ...spikes], spikes });
   S.legs.forEach((g, i) => {
     const at = order(lerp3(g.top, g.ankle, .65)), k = g.limb, side = i % 2 ? -1 : 1;
-    if (B.beak && i < 2) {                         // wings: folded along the back, or as high as a paw would be
-      const w = clamp((S.wing[i] - .16) / .7, 0, 1), root = add(add(S.chest, S.side, .15 * side), S.up, .02), tip = lerp3(add(add(add(S.hip, S.fore, -.24), S.side, .2 * side), S.up, -.06), add(add(add(S.chest, S.fore, -.08), S.side, .66 * side), S.up, .08 + .5 * w), min(1, w * 1.6));
+    if (B.beak && i < 2) {
+      const { root, tip } = wingAt(S, i);
       return out.push({ id: 'wing', fill: coat.wing, at: order(lerp3(root, tip, .5)) + .06, anchor: flat(root), quiet: .05, prims: [prim(root, lerp3(root, tip, .5), .1, .135, .04), prim(lerp3(root, tip, .5), tip, .135, .05, .04)] });
     }
     if (B.beak) return out.push({ id: 'foot', fill: coat.beak, at, prims: [prim(g.knee, g.ankle, .034, .032, .01), ...[g.toe, g.out, g.in].map(v => prim(g.ankle, v, .032, .028, .01))] });
@@ -415,6 +451,8 @@ function headGroups(p, S, coat, at = 0) {
   const B = S.B, on = S.onHead, [w, r, k] = B.skull, h = [prim(on(0, -w, 0), on(0, w, 0), r, r, k)], n = B.snout, out = [], ahead = S.F[1] > -.1 ? .01 : -.01;
   if (n) h.push(prim(on(n[0], 0, n[2]), on(n[1], 0, n[2]), n[3], n[4], n[5]));
   if (B.lump) for (const s of [1, -1]) { const [x, y, z, q] = B.lump, v = on(x, y * s, z); h.push(prim(v, v, q, q, .03)); }
+  if (B.point) h.push(prim(on(-.01, 0, .05), on(-.01, 0, .05), .385, .385, .1));
+  if (B.point) for (const s of [1, -1]) { const q = clamp(.5 - s * S.F[0] * 2.5, 0, 1); if (q) h.push(prim(on(.02, .3 * s, -.1), on(.05, (.38 + .17 * q) * s, -.12), .14, .02, .05)); }   // the point on the side of its head, always on the side it faces
   if (B.cheek) for (const s of [1, -1]) { const [x, y, z, q] = B.cheek, f = (coat.cheeks ? .035 : 0) + p.cheek * .07, v = on(x, (y + f * .6) * s, z - f * .2); h.push(prim(v, v, q + f, q + f, .06)); }
   if (B.jaws) {
     const [a, b] = B.jaws, m = p.mouth * .62, l = b - a - .03;
@@ -498,12 +536,14 @@ function face(c, p, S, coat) {
     if (p.dizzy > .5) { k.beginPath(); for (const m of [1, -1]) { k.moveTo(-.045, -.045 * m); k.lineTo(.045, .045 * m); } k.stroke(); return; }
     if (p.happy > .5) { k.beginPath(); k.arc(0, .03, .06, PI * 1.12, PI * 1.88); k.stroke(); return; }
     if (p.eye < .2) { k.beginPath(); k.arc(0, -.025, .06, PI * .14, PI * .86); k.stroke(); return; }
+    if (E.look === 'big') { oval(k, 0, 0, .066, .083 * p.eye, coat.eye); oval(k, -.016, -.036 * p.eye, .023, .025 * p.eye, '#fff'); oval(k, .022, .03 * p.eye, .009, .01 * p.eye, 'rgba(255,255,255,.75)'); return; }
     if (E.look === 'dot') { oval(k, 0, 0, .052, .058 * p.eye, coat.eye); if (E.shine || coat.patch) oval(k, .017, -.02 * p.eye, .015, .015 * p.eye, '#fff'); return; }
     oval(k, 0, 0, .086, .09 * p.eye, iris);
     if (E.look === 'slit') oval(k, 0, 0, .024, max(.008, .074 * p.eye), coat.pupil); else oval(k, 0, 0, .061, max(.008, .09 * p.eye - .025), coat.pupil);
   }, .02);
   if (coat.tongue && p.mouth <= .12) decal(c, at(B.mouth[0], 0, B.mouth[1]), N(1, 0, -.2), S, k => { k.beginPath(); k.roundRect(-.038, -.015, .076, .105, [.01, .01, .038, .038]); k.fillStyle = '#f07f90'; k.fill(); }, .05);
   if (p.mouth > .12 && B.mouth) decal(c, at(B.mouth[0], 0, B.mouth[1]), N(1, 0, -.3), S, k => oval(k, 0, .01, .036 + .012 * p.mouth, .02 + .045 * p.mouth, '#e8536b'), .1);
+  if (B.line && p.mouth <= .12) decal(c, at(B.mouth[0], 0, B.mouth[1]), N(1, 0, -.2), S, k => { k.beginPath(); k.moveTo(-.045, 0); k.lineTo(.045, 0); k.lineCap = 'round'; k.lineWidth = .034; k.strokeStyle = coat.line; k.stroke(); }, .05);
   if (coat.nose && B.nose) decal(c, at(B.nose[0], 0, B.nose[1]), N(1, 0, .1), S, k => oval(k, 0, 0, B.nose[2], B.nose[3], coat.nose), -.16);
   if (coat.smile) band(c, Array.from({ length: 11 }, (_, i) => { const a = -1.5 + i * .3, d = [cos(a), sin(a)]; return [at(.19 + .155 * d[0], .15 * d[1], -.055 + .04 * a * a / 2.2), N(d[0], d[1], -.1)]; }), .018, coat.line);
   if (B.jaws) {
@@ -644,7 +684,7 @@ function propsFront(c, p, S, t, ink) {
   for (const k in FRONT) if (p[k] > .05) FRONT[k](c, p, S, t, ink, p[k]);
 }
 function effects(c, p, S, coat, t, ink) {
-  const [x, y] = flat(S.H), top = y - (S.B.top > 1.6 ? .86 : S.B.ear ? .6 : .42);
+  const [x, y] = flat(S.H), top = y - (S.B.over ? S.B.over : S.B.top > 1.6 ? .86 : S.B.ear ? .6 : .42);
   if (p.zzz > .05) for (let i = 0; i < 3; i++) {
     const q = (t + i / 3) % 1, s = .07 + .07 * q, zx = x + .2 + .22 * q + .03 * sin(q * 9), zy = y - .42 - .5 * q;
     c.globalAlpha = p.zzz * sin(PI * q); c.beginPath(); c.moveTo(zx, zy); c.lineTo(zx + s, zy); c.lineTo(zx, zy + s); c.lineTo(zx + s, zy + s);
@@ -671,7 +711,7 @@ const covers = (l, v) => [[l.top, l.knee], [l.knee, l.ankle], [l.ankle, l.toe]].
 // x, y: the spot on the ground in canvas pixels. u: pixels per rig unit. yaw: 0 faces right, 90 faces you.
 function drawAnimal(c, p, o) {
   const coat = COATS[o.coat], S = skeleton(p, o.yaw, coat), groups = o.head ? headGroups(p, S, coat) : bodyGroups(p, S, coat);
-  const prims = groups.flatMap(g => g.prims), rim = max(.058, 2 / o.u), g = makeGrid(prims, clamp(3.4 / o.u, .017, .045), rim + .06);
+  const prims = groups.flatMap(g => g.prims), edge = coat.outline ? .044 : 0, rim = max(.058, 2 / o.u) + edge, g = makeGrid(prims, clamp(3.4 / o.u, .017, .045), rim + .06);
   c.save(); c.translate(o.x, o.y); c.scale(o.u, o.u);
   if (o.head) { const h = flat(S.H); c.translate(-h[0], -h[1]); }
   else if (o.ink && p.pond < .5) {                  // the shadow; on water there is none
@@ -683,7 +723,8 @@ function drawAnimal(c, p, o) {
   if (S.water) { const [x, y, rx, ry] = S.water; c.save(); c.beginPath(); c.rect(x - 9, y - 9, 18, 9); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.clip(); }   // in water, nothing shows below the edge
   field(full, g, prims);
   c.fillStyle = '#fff'; c.fill(toPath(trace(full, g, rim)));
-  const whole = toPath(trace(full, g, 0)); c.fillStyle = coat.base; c.fill(whole);
+  if (edge) { c.fillStyle = coat.outline; c.fill(toPath(trace(full, g, edge))); }   // the dark line, inside the white one
+  const whole = toPath(trace(full, g, 0).filter(l => !edge || l.length > 16)); c.fillStyle = coat.base; c.fill(whole);
   const depth = (x, y) => { const i = clamp(floor((x - g.x0) / g.c + .5), 0, g.w - 1), j = clamp(floor((y - g.y0) / g.c + .5), 0, g.h - 1); return full[j * g.w + i]; };
   for (const q of groups.sort((a, b) => a.at - b.at)) {
     if (q.id === 'neck') { c.save(); c.clip(whole); neckwear(c, S, coat); c.restore(); continue; }
@@ -710,15 +751,15 @@ function drawAnimal(c, p, o) {
     if (q.spikes && coat.ridges) for (const b of q.spikes) blob(c, b.a, b.b, b.ra, b.rb + .01, coat.ridges);
     c.restore();
     c.beginPath();
-    if (q.anchor) for (const l of loops) {      // a faint line where a leg or the tail crosses the body, nothing else
-      const ok = l.map(v => depth(v[0], v[1]) < -.045 && !(q.anchor && hypot(v[0] - q.anchor[0], v[1] - q.anchor[1]) < q.quiet));
+    if (q.anchor || edge && q.id === 'head') for (const l of loops) {      // a faint line where a leg or the tail crosses the body, nothing else
+      const ok = l.map(v => depth(v[0], v[1]) < (!edge ? -.045 : q.anchor ? -.03 : -.024) && !(q.anchor && hypot(v[0] - q.anchor[0], v[1] - q.anchor[1]) < q.quiet * (edge && !q.front ? 1.35 : 1)));
       const from = max(0, ok.indexOf(false)), n = l.length; let run = [];
       for (let i = 0; i <= n; i++) {
         const j = (from + i) % n; if (ok[j]) run.push(l[j]);
-        if ((!ok[j] || i === n) && run.length) { if (run.length * g.c > .13) run.forEach((v, r) => r ? c.lineTo(v[0], v[1]) : c.moveTo(v[0], v[1])); run = []; }
+        if ((!ok[j] || i === n) && run.length) { if (run.length * g.c > (edge ? .17 : .13)) run.forEach((v, r) => r ? c.lineTo(v[0], v[1]) : c.moveTo(v[0], v[1])); run = []; }
       }
     }
-    c.strokeStyle = q.fill ? 'rgba(20,16,28,.28)' : coat.line; c.lineWidth = .014; c.lineCap = c.lineJoin = 'round'; c.stroke();
+    c.strokeStyle = q.fill ? 'rgba(20,16,28,.28)' : coat.line; c.lineWidth = edge ? q.anchor ? .034 : edge : .014; c.lineCap = c.lineJoin = 'round'; c.stroke();
     if (q.id === 'head') face(c, p, S, coat);
   }
   if (S.water) c.restore();

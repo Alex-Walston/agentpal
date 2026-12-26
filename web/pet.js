@@ -10,6 +10,16 @@ const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduce
 // Held by the scruff: only used while you drag the cat around.
 CLIPS.held = { name: 'Held', n: 16, s: 1.5, loop: 1, hidden: 1, f(t) { const a = t * TAU, p = pose({ hx: -.12, hz: .34, cx: 0, cz: .64, dx: .1, dz: .98, ax: .16, az: .3, ay: .15, bx: .16, bz: .3, by: -.15, mx: .02, mz: .02, my: .14, nx: .02, nz: .02, ny: -.14, ta: -62, tc: 20, eye: 1 }); p.roll = 5 * sin(a); p.az += .03 * sin(a); p.bz -= .03 * sin(a); p.tw = 24 * sin(a - .8); return p; } };
 
+// In cursor mode: a click makes it reach for the pointer, wherever that is, and follow it with its paw.
+const paw = { which: 'b', aim: null, want: 0, x: 0, y: 0 };   // want: seconds left to still answer a click it could not answer at once
+CLIPS.reach = { name: 'Reach', n: 16, s: .78, hidden: 1, f(t) { const r = reaching(t, paw.aim, still.matches); paw.hop = r.hop; return r.p; } };
+const aimed = () => paw.aim = grab(COATS[S.coat], clamp((point.x - cat.x) / S.u, -3, 3), clamp((point.y - cat.y) / S.u, -3, 2), paw.which);
+function reach() {
+  const near = point.x < cat.x ? 'b' : 'a', far = near === 'a' ? 'b' : 'a', again = cat.clip === 'reach' && cat.once;
+  paw.which = paw.button === 'middle' ? 'ab' : again ? (paw.which === near ? far : near) : paw.button === 'right' ? far : near;   // quick clicks: one paw after the other
+  paw.want = 0; aimed(); cat.moving = false; act('reach');
+}
+
 const S = { mode: 'agent', coat: 'ink', u: SIZES.m, home: null, screen: [0, 0, 1440, 900], alerts: [], working: 0, open: true, wait: 'surprise', show: 0, low: 0 };
 const cat = { x: 700, y: 500, face: 125, clip: 'idle', t: 0, cur: pose(), since: 0, speed: 1, once: false, idle: 0, moving: false, drop: 0, vy: 0, hold: 0 };
 const point = { x: 0, y: 0, still: 0 };
@@ -24,7 +34,7 @@ function setClip(name, { once = false, speed = 1, from = 0 } = {}) {
 function act(name, speed = 1) { if (still.matches && (name === 'dizzy' || name === 'roll')) name = 'meow'; setClip(name, { once: true, speed }); cat.idle = 0; }
 const turn = (a, b, k) => a + ((((b - a) % 360) + 540) % 360 - 180) * k;
 const onRight = () => cat.x > (S.screen[0] + S.screen[2]) / 2;
-const facingYou = () => CLIPS[cat.clip].aim ? (onRight() ? 180 - CLIPS[cat.clip].aim : CLIPS[cat.clip].aim) : S.mode === 'agent' ? (S.home[0] > (S.screen[0] + S.screen[2]) / 2 ? 106 : 74) : abs(((cat.face - 90 + 540) % 360) - 180) < 55 ? cat.face : cos(cat.face * RAD) < 0 ? 124 : 56;
+const facingYou = () => CLIPS[cat.clip].aim ? (onRight() ? 180 - CLIPS[cat.clip].aim : CLIPS[cat.clip].aim) : S.mode === 'agent' ? 90 + (S.home[0] > (S.screen[0] + S.screen[2]) / 2 ? 1 : -1) * (BODY[COATS[S.coat].kind].turn || 16) : abs(((cat.face - 90 + 540) % 360) - 180) < 55 ? cat.face : cos(cat.face * RAD) < 0 ? 124 : 56;
 const asleep = () => cat.clip === 'sleep' || cat.clip === 'lie';
 
 // Something to do while an agent works. "Surprise me" picks another one every half minute or so.
@@ -84,7 +94,9 @@ const onCat = (x, y) => { const u = S.u, low = asleep() || cat.clip === 'wake', 
 /* ---------- one frame ---------- */
 function move(dt) {
   const u = S.u, clip = CLIPS[cat.clip], agent = S.mode === 'agent', a = top();
-  cat.since += dt;
+  cat.since += dt; paw.want = max(0, paw.want - dt);
+  if (paw.want && !held && hypot(point.x - cat.x, point.y - cat.y + u * .6) < u * 2.4 && (cat.clip === 'wake' ? cat.t > .3 : !(asleep() && !cat.once))) reach();
+  if (cat.clip === 'reach') aimed();
   let dx = 0, dy = 0, d = 0;
   if (held && held.moved) {
     cat.x = held.x; cat.y = held.y; cat.drop = 0; setClip('held'); cat.once = false; cat.idle = 0;
@@ -113,7 +125,7 @@ function move(dt) {
       else if (busy && !urgent) waiting(dt);
       else if (cat.idle > (agent ? 75 : 40)) { nap = { x: point.x, y: point.y }; setClip('lie', { once: true, from: lieFrom(cat.clip) }); }
       else if (cat.idle > 1.2 || agent) setClip('sit'); else setClip('idle');
-    } else cat.face = turn(cat.face, { pawL: 52, pawR: 128 }[cat.clip] || facingYou(), 1 - exp(-dt * 12));
+    } else cat.face = cat.clip === 'reach' ? turn(cat.face, paw.aim.yaw, 1 - exp(-dt * 26)) : turn(cat.face, { pawL: 52, pawR: 128 }[cat.clip] || facingYou(), 1 - exp(-dt * 12));
   }
   // Like a real cat, mostly keep still: one small movement, then a pause. It also saves power.
   const calmly = !cat.once && !cat.moving && !held && (cat.clip === 'sit' || cat.clip === 'sleep');
@@ -135,8 +147,10 @@ function move(dt) {
     if (!cat.once && !cat.moving && point.still < 6) { p.hy += -18 * p.gx * (sin(cat.face * RAD) > 0 ? 1 : -1); p.hp += 10 * p.gy; }
   }
   if (!cat.once) cat.cur.yaw += 360 * Math.round((p.yaw - cat.cur.yaw) / 360);   // the short way round
-  mix(cat.cur, p, 1 - exp(-dt * (cat.since < .16 ? 15 : cat.moving || cat.once ? 55 : clip.wait && cat.since > .5 ? 40 : 14)), cat.cur);
+  mix(cat.cur, p, 1 - exp(-dt * (cat.since < .16 ? cat.clip === 'reach' ? 30 : 15 : cat.moving || cat.once ? 55 : clip.wait && cat.since > .5 ? 40 : 14)), cat.cur);
   for (const k of ['dizzy', 'happy']) cat.cur[k] = p[k];
+  const hop = cat.clip === 'reach' ? paw.hop * u : 0, q = 1 - exp(-dt * 30);   // the hop towards the pointer, and back
+  paw.x += ((hop && paw.aim.dx * hop) - paw.x) * q; paw.y += ((hop && paw.aim.dy * hop) - paw.y) * q; if (!hop && hypot(paw.x, paw.y) < .3) paw.x = paw.y = 0;
 }
 let drawn = null;
 function draw() {
@@ -165,7 +179,7 @@ Object.assign(globalThis, {
   alerts(list, working, open) {
     const had = new Set(S.alerts.map(a => a.id + a.kind + a.at)), fresh = list.find(a => !had.has(a.id + a.kind + a.at));
     S.alerts = list; S.working = working; S.open = open;
-    if (fresh) { nag = 0; cat.idle = 0; if (!asleep() && !held) act(fresh.kind === 'done' ? 'purr' : 'meow'); }
+    if (fresh) { nag = 0; cat.idle = 0; if (!asleep() && !held) act(fresh.kind !== 'done' ? 'meow' : BODY[COATS[S.coat].kind].cheer || 'purr'); }
   },
   tick(dt, x, y, screen) {
     dt = min(dt, .1); if (screen) { S.screen = screen; }
@@ -173,8 +187,8 @@ Object.assign(globalThis, {
     point.still = hypot(x - point.x, y - point.y) > .5 ? 0 : point.still + dt; point.x = x; point.y = y;
     move(dt); hover = !!bubble && inBubble(x, y); layout(); draw();
     const hot = held ? 2 : S.mode === 'agent' && (hover || onCat(x, y)) ? 1 : 0;
-    const lively = held || cat.moving || cat.once || cat.drop || cat.land || cat.since < .4;
-    return [cat.x - WIN.fx, cat.y - WIN.fy, hot, lively ? 60 : CLIPS[cat.clip].wait ? CLIPS[cat.clip].fps : point.still < 1 && (S.mode === 'cursor' || hypot(x - cat.x, y - cat.y) < 340) ? 20 : cat.hold > 0 ? (point.still < 1 ? 10 : 5) : asleep() ? 12 : 20];
+    const lively = held || cat.moving || cat.once || cat.drop || cat.land || cat.since < .4 || paw.want || paw.x || paw.y;
+    return [cat.x + paw.x - WIN.fx, cat.y + paw.y - WIN.fy, hot, lively ? 60 : CLIPS[cat.clip].wait ? CLIPS[cat.clip].fps : point.still < 1 && (S.mode === 'cursor' || hypot(x - cat.x, y - cat.y) < 340) ? 20 : cat.hold > 0 ? (point.still < 1 ? 10 : 5) : asleep() ? 12 : 20];
   },
   press(x, y) { held = { sx: x, sy: y, dx: cat.x - x, dy: cat.y - y, x: cat.x, y: cat.y, bubble: inBubble(x, y), moved: false }; },
   pull(x, y) {
@@ -191,12 +205,13 @@ Object.assign(globalThis, {
     }
     act(asleep() ? 'wake' : S.alerts.length ? 'meow' : 'purr'); return ['pet'];
   },
-  mouse(button) {                                         // a click anywhere, in cursor mode
-    if (S.mode !== 'cursor' || cat.once || asleep() || cat.moving || hypot(point.x - cat.x, point.y - cat.y) > S.u * 2.6) return;
-    act({ left: 'pawL', right: 'pawR', middle: 'both' }[button], 1.1);
+  mouse(button, x, y) {                                   // a click anywhere, in cursor mode
+    if (S.mode !== 'cursor' || held) return;
+    point.x = x; point.y = y; point.still = 0; paw.button = button; paw.want = 1.2; cat.idle = 0;
+    if (cat.clip === 'sleep') { setClip('wake', { once: true, speed: 2.6, from: .08 }); }
   },
   scrolled() { if (S.mode === 'cursor' && !cat.once && !asleep() && !cat.moving && performance.now() > calm) { calm = performance.now() + 8000; act('roll'); } },
-  peek: () => ({ mode: S.mode, clip: cat.clip, x: cat.x, y: cat.y, home: S.home, bubble: bubble && { x: bubble.x, y: bubble.y, w: bubble.w, h: bubble.h, title: $('bubble').querySelector('span').textContent, text: $('bubble').querySelector('p').textContent, from: $('bubble').querySelector('small').textContent, pill: $('bubble').classList.contains('pill') }, alerts: S.alerts.length, working: S.working }),
+  peek: () => ({ mode: S.mode, clip: cat.clip, paw: { which: paw.which, x: paw.x, y: paw.y, want: paw.want }, x: cat.x, y: cat.y, home: S.home, bubble: bubble && { x: bubble.x, y: bubble.y, w: bubble.w, h: bubble.h, title: $('bubble').querySelector('span').textContent, text: $('bubble').querySelector('p').textContent, from: $('bubble').querySelector('small').textContent, pill: $('bubble').classList.contains('pill') }, alerts: S.alerts.length, working: S.working }),
   icon(size, coat) {                                      // the app icon: the head on a plain tile
     const cv = document.createElement('canvas'); cv.width = cv.height = size; const c = cv.getContext('2d'), k = size / 1024; c.scale(k, k);
     c.beginPath(); c.roundRect(100, 100, 824, 824, 186); c.fillStyle = '#dedee1'; c.fill(); c.save(); c.clip();

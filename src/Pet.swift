@@ -128,7 +128,11 @@ final class Pet: NSObject, WKNavigationDelegate {
   private func watchMouse() {
     monitors.forEach(NSEvent.removeMonitor); monitors = []
     guard mode == "cursor", !hidden else { return }
-    for (mask, name) in [(NSEvent.EventTypeMask.leftMouseDown, "left"), (.rightMouseDown, "right"), (.otherMouseDown, "middle")] { NSEvent.addGlobalMonitorForEvents(matching: mask) { [weak self] _ in self?.js("mouse('\(name)')") }.map { monitors.append($0) } }
+    for (mask, name) in [(NSEvent.EventTypeMask.leftMouseDown, "left"), (.rightMouseDown, "right"), (.otherMouseDown, "middle")] {
+      let click = { [weak self] in guard let self else { return }; let p = self.mouse; self.js("mouse('\(name)',\(p.x),\(p.y))"); self.fps = 60; self.link?.preferredFrameRateRange = CAFrameRateRange(minimum: 10, maximum: 60, preferred: 60) }   // answer at once, even when it was sitting still
+      NSEvent.addGlobalMonitorForEvents(matching: mask) { _ in click() }.map { monitors.append($0) }
+      NSEvent.addLocalMonitorForEvents(matching: mask) { click(); return $0 }.map { monitors.append($0) }   // and in AgentPal's own windows
+    }
     NSEvent.addGlobalMonitorForEvents(matching: .scrollWheel) { [weak self] e in
       guard let self else { return }
       if e.timestamp - self.scroll.0 > 0.4 { self.scroll.1 = 0 }
