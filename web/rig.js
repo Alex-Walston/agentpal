@@ -58,7 +58,7 @@ const KINDS = {
   bird:      { name: 'Bird', marks: ['belly', 'crest', 'wingbars', 'cheekdots'], on: ['belly', 'cheekdots'], mark: '#fdf6e3', extra: ['Wing colour', '#2f7fd6'] },
   gator:     { name: 'Alligator', marks: ['belly', 'teeth', 'ridges', 'bands', 'shades'], on: ['belly', 'teeth', 'ridges'], mark: '#e6e2a4', extra: ['Spike colour', '#3f7a3a', 'ridges'] },
   gecko:     { name: 'Gecko', marks: ['spots', 'bands', 'fat', 'smile', 'belly'], on: ['spots', 'bands', 'smile'], mark: '#7b4a26' },
-  yippee:    { name: 'Yippee', marks: [], fixed: 1 },    // fixed: it comes as it is, so the customizer leaves it out
+  yippee:    { name: 'Yippee', marks: [], fixed: 1, secret: 1 },    // fixed: it comes as it is, so the customizer leaves it out. secret: not in the menu until you find it
 };
 
 // eye: the ring. pupil: inside it. lid: the stroke for closed, happy and dizzy eyes.
@@ -258,7 +258,7 @@ const CLIPS = {
 const posed = (name, t, yaw) => { const p = CLIPS[name].f(t); if (cos(yaw * RAD) > .01) p.sweep *= -1; return p; };
 // Ways to pass the time while an agent works, and where in "lie down" to begin: a sitting animal has no need to stand up first.
 // The animals and the loading animations, for the app's menu.
-const catalog = () => ({ animals: Object.keys(LOOKS).map(id => [id, LOOKS[id].name, LOOKS[id].kind]), waits: Object.fromEntries(Object.keys(KINDS).map(k => [k, waitsFor(k).map(w => [w, CLIPS[w].name])])) });
+const catalog = () => ({ animals: Object.keys(LOOKS).map(id => [id, LOOKS[id].name, LOOKS[id].kind]), secret: Object.keys(LOOKS).filter(id => KINDS[LOOKS[id].kind].secret), waits: Object.fromEntries(Object.keys(KINDS).map(k => [k, waitsFor(k).map(w => [w, CLIPS[w].name])])) });
 const waitsFor = kind => Object.keys(CLIPS).filter(k => CLIPS[k].wait && (!CLIPS[k].only || CLIPS[k].only.includes(kind) || CLIPS[k].only.includes(BODY[kind].family)));
 const lieFrom = clip => clip === 'sit' || CLIPS[clip].wait ? .28 : 0;
 const frameTime = (clip, i) => clip.loop ? i / clip.n : i / (clip.n - 1);

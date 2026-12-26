@@ -41,15 +41,11 @@ Each breed also has its own two: a pug eats a doughnut or dozes off, a husky how
 
 ![An alligator with a small bird cleaning its teeth, an alligator popping balloons, and a gecko catching a fly, climbing a tree and sheltering under a leaf](docs/reptiles.gif)
 
-**Yippee** throws confetti, does somersaults on a trampoline, dances at the disco and blows out birthday candles. He also cheers when an agent finishes.
-
-![A white creature with big black eyes jumping in confetti under the word Yippee, bouncing on a trampoline, dancing under a disco ball, looking at a birthday cake and typing](docs/yippee.gif)
-
 ## Make it yours
 
-![Sixteen animals: four cats, a bunny, a puppy, a pug, a husky, a corgi, a dalmatian, a dachshund, a hamster, a bird, an alligator, a gecko and Yippee](docs/animals.png)
+![Fifteen animals: four cats, a bunny, a puppy, a pug, a husky, a corgi, a dalmatian, a dachshund, a hamster, a bird, an alligator and a gecko](docs/animals.png)
 
-Start from one of these or make your own. Only Yippee always looks the same. Choose the colours and give it a name. Each kind has its own options too, such as a pug's bow tie, a husky's odd eyes, a dachshund's jumper, a bird's crest, an alligator's sunglasses or a gecko's chubby tail.
+Start from one of these or make your own. Choose the colours and give it a name. Each kind has its own options too, such as a pug's bow tie, a husky's odd eyes, a dachshund's jumper, a bird's crest, an alligator's sunglasses or a gecko's chubby tail.
 
 ![A black pug with a yellow bow tie, a brown husky with odd eyes, a dachshund in a green jumper and hat, a yellow bird with a crest, a blue alligator in sunglasses and a mint gecko with red spots](docs/looks.png)
 
@@ -85,5 +81,3 @@ Codex only runs hooks you have approved. In the ChatGPT app, go to Settings, the
 AgentPal was inspired by **[Cat cursor](https://www.catcursor.space/)** by **Bitan** ([@bitan_builds](https://x.com/bitan_builds)). The idea of a little cat that follows your pointer, and many of its moves, started there. If you like this, [try the original](https://cat-cursor-xi.vercel.app/) or [buy Bitan a coffee](https://buymeacoffee.com/bitanpaul).
 
 The Cat cursor name, app and artwork belong to Bitan. AgentPal is a separate project with its own code and drawings, and Bitan has not endorsed it.
-
-Yippee is a character by **@acmeiku** ([princestarangel](https://www.tumblr.com/princestarangel) on Tumblr). He belongs to his creator, who has not endorsed AgentPal either.

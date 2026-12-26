@@ -24,6 +24,7 @@ const S = { mode: 'agent', coat: 'ink', u: SIZES.m, home: null, screen: [0, 0, 1
 const cat = { x: 700, y: 500, face: 125, clip: 'idle', t: 0, cur: pose(), since: 0, speed: 1, once: false, idle: 0, moving: false, drop: 0, vy: 0, hold: 0 };
 const point = { x: 0, y: 0, still: 0 };
 let task = '', taskFor = 0, nap = null;                   // what it does while an agent works, and where the pointer was when it dozed off
+let pats = 0, patted = 0;                                 // clicks in a row; seven quick ones bring out the secret animal
 let held = null, nag = 0, bubble = null, hover = false;
 
 function setClip(name, { once = false, speed = 1, from = 0 } = {}) {
@@ -171,6 +172,7 @@ Object.assign(globalThis, {
     if (o.coat && COATS[o.coat]) { const first = !S.ready; S.coat = o.coat; if (!first && !o.quiet) act('meow'); }
     if (o.size) S.u = SIZES[o.size] || S.u;
     if (o.home) S.home = o.home;
+    if ('found' in o) S.found = o.found;
     if (o.wait) { S.wait = CLIPS[o.wait] ? o.wait : 'surprise'; taskFor = 0; if (!o.quiet) { S.show = 7; if (o.wait === 'surprise') task = ''; } }   // show the choice for a moment
     if (o.mode && o.mode !== S.mode) { S.mode = o.mode; cat.idle = 0; shakes = []; if (S.ready && asleep()) wakeUp(2); }
     if (!S.ready && S.home) { S.ready = true; [cat.x, cat.y] = goal(); }
@@ -203,6 +205,8 @@ Object.assign(globalThis, {
       const lift = 26, [l, t, r, b] = S.screen; S.home = [clamp(h.x, l + S.u * .7, r - S.u * .7), clamp(h.y + lift, t + S.u * 1.7, b - 8)];
       cat.x = S.home[0]; cat.drop = max(0, S.home[1] - h.y); cat.y = S.home[1]; cat.vy = 0; cat.moving = false; setClip('sit'); return ['home', ...S.home];
     }
+    const now = performance.now(), secret = catalog().secret[0]; pats = now - patted < 700 ? pats + 1 : 1; patted = now;
+    if (pats >= 7 && !S.found) { pats = 0; S.found = true; S.coat = secret; act(BODY[COATS[secret].kind].cheer); return ['found', secret]; }
     act(asleep() ? 'wake' : S.alerts.length ? 'meow' : 'purr'); return ['pet'];
   },
   mouse(button, x, y) {                                   // a click anywhere, in cursor mode

@@ -48,12 +48,14 @@ final class Pet: NSObject, WKNavigationDelegate {
     set { store.set(json(newValue), forKey: "looks") }
   }
   /// Our own animals [id, name, kind], and what each kind can do while an agent works [id, name]. Both come from rig.js and zoo.js.
-  private var stock: [[String]] = [], tasks: [String: [[String]]] = [:]
+  private var stock: [[String]] = [], secret: [String] = [], tasks: [String: [[String]]] = [:]
   var animals: [(String, String)] {
     let mine = looks.compactMap { l in (l["id"] as? String).map { ($0, l["name"] as? String ?? "") } }
-    let all = stock.map { s in mine.first { $0.0 == s[0] } ?? (s[0], s[1]) } + mine.filter { m in !stock.contains { $0[0] == m.0 } }
+    let all = stock.filter { found || !secret.contains($0[0]) }.map { s in mine.first { $0.0 == s[0] } ?? (s[0], s[1]) } + mine.filter { m in !stock.contains { $0[0] == m.0 } }
     return all.map { ($0.0, $0.1.trimmingCharacters(in: .whitespaces).isEmpty ? "No name" : $0.1) }
   }
+  /// Whether you have found the secret animal. Until then the menu leaves it out.
+  private var found: Bool { get { store.bool(forKey: "found") } set { store.set(newValue, forKey: "found"); setup(["found": newValue]) } }
   func customized(_ list: [[String: Any]], coat c: String) {
     let new = c != coat; looks = list; store.set(c, forKey: "coat"); setup(["looks": list, "coat": c, "quiet": !new])
   }
@@ -75,10 +77,12 @@ final class Pet: NSObject, WKNavigationDelegate {
     ready = true; busy = false; screen = []
     w.evaluateJavaScript("catalog()") { [weak self] r, _ in
       guard let c = r as? [String: Any] else { return }
-      self?.stock = c["animals"] as? [[String]] ?? []; self?.tasks = c["waits"] as? [String: [[String]]] ?? [:]
+      guard let self else { return }
+      self.stock = c["animals"] as? [[String]] ?? []; self.tasks = c["waits"] as? [String: [[String]]] ?? [:]; self.secret = c["secret"] as? [String] ?? []
+      if self.secret.contains(self.coat) { self.found = true }
     }
     js("tick(0,0,0,\(json(bounds(area(for: home)))))")
-    setup(["mode": mode, "looks": looks, "coat": coat, "size": sizeName, "wait": wait, "home": home, "quiet": true]); if !held.isEmpty { js(held) }
+    setup(["mode": mode, "looks": looks, "coat": coat, "size": sizeName, "wait": wait, "home": home, "found": found, "quiet": true]); if !held.isEmpty { js(held) }
     if link == nil { link = panel.displayLink(target: self, selector: #selector(frame)); link?.add(to: .main, forMode: .common) }
     hidden = hidden
   }
@@ -116,6 +120,7 @@ final class Pet: NSObject, WKNavigationDelegate {
   private func released(_ r: [Any]?) {
     guard let r, let what = r.first as? String else { return }
     if what == "open", let id = r.last as? String { open(id) }
+    if what == "found", let id = r.last as? String { store.set(id, forKey: "coat"); found = true }
     if what == "home", r.count == 3, let x = r[1] as? Double, let y = r[2] as? Double { store.set([x, y], forKey: "home") }
   }
 
