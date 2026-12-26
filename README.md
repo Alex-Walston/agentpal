@@ -89,3 +89,7 @@ Codex only runs hooks you have approved. In the ChatGPT app, go to Settings, the
 AgentPal was inspired by **[Cat cursor](https://www.catcursor.space/)** by **Bitan** ([@bitan_builds](https://x.com/bitan_builds)). The idea of a little cat that follows your pointer, and many of its moves, started there. If you like this, [try the original](https://cat-cursor-xi.vercel.app/).
 
 The Cat cursor name, app and artwork belong to Bitan. AgentPal is a separate project with its own code and drawings, and Bitan has not endorsed it.
+
+## License
+
+[MIT](LICENSE)
