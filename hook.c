@@ -1,6 +1,7 @@
 // agentpal-hook: the command your AI agents run when something happens.
 // It passes the event on to the AgentPal app over a private socket on this Mac, then exits.
 // It never prints a decision, never blocks, and always exits 0, so it cannot approve, deny or slow an agent.
+#include <ctype.h>
 #include <libproc.h>
 #include <limits.h>
 #include <stdio.h>
@@ -19,6 +20,14 @@ static pid_t parent_of(pid_t p) {
 static int is_shell(const char *path) {
   const char *b = strrchr(path, '/'); b = b ? b + 1 : path;
   return !strcmp(b, "sh") || !strcmp(b, "bash") || !strcmp(b, "zsh") || !strcmp(b, "dash");
+}
+
+// The Claude app names the chat it runs an agent for, so a click on the bubble can go straight to it.
+static const char *chat_of(const char *agent) {
+  const char *c = getenv("CLAUDE_CODE_HOST_SESSION_ID");
+  if (strcmp(agent, "claude") || !c || strncmp(c, "local_", 6) || !c[6] || strlen(c) > 70) return "-";
+  for (const char *p = c + 6; *p; p++) if (!isalnum((unsigned char)*p) && *p != '-') return "-";
+  return c;
 }
 
 int main(int argc, char **argv) {
@@ -47,7 +56,7 @@ int main(int argc, char **argv) {
   int s = socket(AF_UNIX, SOCK_STREAM, 0), on = 1; if (s < 0) return 0;
   struct timeval t = {.tv_sec = 1}; setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, &t, sizeof t); setsockopt(s, SOL_SOCKET, SO_NOSIGPIPE, &on, sizeof on);
   if (connect(s, (struct sockaddr *)&a, sizeof a) == 0) {              // fails at once when AgentPal is not running
-    char head[512]; int n = snprintf(head, sizeof head, "%s %d %d %s\n", agent, self, app, bundle);
+    char head[512]; int n = snprintf(head, sizeof head, "%s %d %d %s %s\n", agent, self, app, bundle, chat_of(agent));
     if (n > 0 && n < (int)sizeof head && write(s, head, (size_t)n) == n)
       for (size_t o = 0; o < len;) { ssize_t w = write(s, buf + o, len - o); if (w <= 0) break; o += (size_t)w; }
   }

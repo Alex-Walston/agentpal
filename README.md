@@ -8,7 +8,7 @@ A small animal that lives on your Mac's screen and tells you when your AI agents
 
 ![Three cats with bubbles: one asks for approval, one says Claude is done, one has a question from Codex](docs/alerts.png)
 
-- **Tells you what needs you.** A bubble shows which agent it is and what it wants. Click it to go to that agent's app.
+- **Tells you what needs you.** A bubble shows which agent it is and what it wants. Click it to go straight to that chat in the Claude app, or to the app the agent runs in.
 - **Agent mode:** it stays where you put it. Drag it anywhere.
 - **Cursor mode:** it follows your pointer and reaches for it when you click. Clicks pass straight through it.
 - **Stays on your Mac.** Agents reach the app through a private socket, not the network.

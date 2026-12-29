@@ -59,7 +59,7 @@ enum Kind: String { case approval, question, error, done
 struct Alert { let kind: Kind, title: String, text: String, at = Date(); var seen = false, front = 0, around = 0 }
 struct Session {
   let key: String, agent: Agent
-  var topic = "", folder = "", working = false, alert: Alert?, pending = "", by = "", pid: pid_t = 0, app: pid_t = 0, bundle = "", last = Date()
+  var topic = "", folder = "", working = false, alert: Alert?, pending = "", by = "", pid: pid_t = 0, app: pid_t = 0, bundle = "", chat = "", last = Date()
 }
 
 final class AgentHub {
@@ -100,20 +100,20 @@ final class AgentHub {
       var t = timeval(tv_sec: 1, tv_usec: 0); setsockopt(c, SOL_SOCKET, SO_RCVTIMEO, &t, socklen_t(MemoryLayout<timeval>.size))
       var d = Data(), b = [UInt8](repeating: 0, count: 65536)
       while d.count < 32 << 20 { let n = read(c, &b, b.count); if n <= 0 { break }; d.append(b, count: n) }
-      guard let nl = d.firstIndex(of: 10), let head = String(data: d[..<nl], encoding: .utf8)?.split(separator: " "), head.count == 4, let agent = Agent(rawValue: String(head[0])),
+      guard let nl = d.firstIndex(of: 10), let head = String(data: d[..<nl], encoding: .utf8)?.split(separator: " "), head.count >= 4, let agent = Agent(rawValue: String(head[0])),
             let j = (try? JSONSerialization.jsonObject(with: d[(nl + 1)...])) as? [String: Any] else { return }
-      let pid = pid_t(head[1]) ?? 0, app = pid_t(head[2]) ?? 0, bundle = String(head[3])
-      DispatchQueue.main.async { [weak self] in self?.take(agent, j, pid, app, bundle) }
+      let pid = pid_t(head[1]) ?? 0, app = pid_t(head[2]) ?? 0, bundle = String(head[3]), chat = head.count > 4 && head[4] != "-" ? String(head[4]) : ""
+      DispatchQueue.main.async { [weak self] in self?.take(agent, j, pid, app, bundle, chat) }
     }
   }
 
   // MARK: what an event means
 
-  func take(_ agent: Agent, _ j: [String: Any], _ pid: pid_t, _ app: pid_t, _ bundle: String) {
+  func take(_ agent: Agent, _ j: [String: Any], _ pid: pid_t, _ app: pid_t, _ bundle: String, _ chat: String = "") {
     guard let event = j["hook_event_name"] as? String, let id = j["session_id"] as? String else { return }
     let key = agent.rawValue + ":" + id, by = j["agent_id"] as? String ?? "", tool = j["tool_name"] as? String ?? "", input = j["tool_input"] as? [String: Any] ?? [:]
     var s = sessions[key] ?? Session(key: key, agent: agent)
-    s.pid = pid; s.app = app; s.bundle = bundle; s.last = Date()
+    s.pid = pid; s.app = app; s.bundle = bundle; s.chat = chat; s.last = Date()
     if let c = j["cwd"] as? String { s.folder = (c as NSString).lastPathComponent }
     let was = s.alert?.at
     let mark = ["AskUserQuestion", "ExitPlanMode"].contains(tool) ? tool : tool + Self.stamp(input)
@@ -205,12 +205,19 @@ final class AgentHub {
     if dirty { changed() }
   }
 
+  /// Goes to the chat itself in the Claude app, and otherwise to the app the agent runs in.
   func open(_ key: String) {
     guard let s = sessions[key] else { return }
     if s.alert?.kind.rank ?? 0 >= 2 { sessions[key]?.alert = nil } else { sessions[key]?.alert?.seen = true }
     changed()
     let url = NSRunningApplication(processIdentifier: s.app)?.bundleURL ?? NSWorkspace.shared.urlForApplication(withBundleIdentifier: s.bundle)
-    if let url { let c = NSWorkspace.OpenConfiguration(); c.activates = true; NSWorkspace.shared.openApplication(at: url, configuration: c) }
+    guard let url else { return }
+    let c = NSWorkspace.OpenConfiguration(); c.activates = true
+    if let link = Self.link(s.chat), Bundle(url: url)?.bundleIdentifier == "com.anthropic.claudefordesktop" { NSWorkspace.shared.open([link], withApplicationAt: url, configuration: c) }
+    else { NSWorkspace.shared.openApplication(at: url, configuration: c) }
+  }
+  static func link(_ chat: String) -> URL? {
+    chat.range(of: "^local_[A-Za-z0-9-]+$", options: .regularExpression) == nil ? nil : URL(string: "claude://claude.ai/epitaxy/" + chat)
   }
   func clear() { for k in sessions.keys { if sessions[k]?.alert?.kind.rank ?? 0 >= 2 { sessions[k]?.alert = nil } else { sessions[k]?.alert?.seen = true } }; changed() }
   func test() { take(.claude, ["hook_event_name": "Stop", "session_id": "agentpal-test", "last_assistant_message": "This is what it looks like when an agent finishes."], 0, 0, "-") }
